@@ -40,6 +40,7 @@ Animations are handled with GSAP 3, imported inside `.astro` `<script>` blocks w
 - Respect `prefers-reduced-motion`. Skip or set `duration: 0` for transforms and set final states immediately so nothing stays hidden.
 - Use `box-shadow`, gradients, and static transforms in CSS for visual design. Animate only with GSAP.
 - Add GSAP plugins only when the task needs them, and register them with `gsap.registerPlugin()` where they are used.
+- All static text must have the magnetic cursor-proximity effect. Keep this handled through the shared `src/lib/cursorText.ts` system, and make sure new copy, components, or pages stay inside its processed roots (`#page-content` / `#mobile-menu`) or are connected to it.
 - Smooth scrolling uses `ScrollSmoother` from `gsap/ScrollSmoother`, registered with `ScrollTrigger` in `src/layouts/Layout.astro`. Page markup lives inside `#smooth-wrapper > #smooth-content`.
 - Viewport-pinned elements (the mobile menu, future modals) go in the Layout `overlay` slot rendered by `<slot name="overlay" />` outside `#smooth-content`. `position: fixed` elements inside the transformed content wrapper would scroll with the page.
 

@@ -35,6 +35,7 @@ const introLines = [
 		<span
 			class="hero-flip relative block aspect-square w-[clamp(2.2rem,9.4vw,10.5rem)] flex-none overflow-hidden bg-ink"
 			aria-hidden="true"
+			data-hover-scale="1.06"
 		>
 			{heroImages.map((image, index) => (
 				<img
@@ -599,6 +600,8 @@ const introLines = [
 			drop.removeEventListener('click', activate);
 			drop.removeEventListener('keydown', onKeydown);
 
+			window.dispatchEvent(new CustomEvent('cursor-text:remove', { detail: { el: drop } }));
+			gsap.set(drop, { x: 0, y: 0 });
 			measure();
 
 			/* A little sideways scatter keeps the landing from forming neat columns. */

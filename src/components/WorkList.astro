@@ -142,20 +142,15 @@ const cubeFaces = [
 			const arrow = row.querySelector<HTMLElement>('[data-work-arrow]');
 			if (!arrow) continue;
 
-			row.addEventListener(
-				'pointerenter',
-				() => {
-					gsap.to(arrow, { x: '0.25em', duration: 0.3, ease: 'power2.out', overwrite: true });
-				},
-				{ signal: controller.signal },
-			);
-			row.addEventListener(
-				'pointerleave',
-				() => {
-					gsap.to(arrow, { x: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
-				},
-				{ signal: controller.signal },
-			);
+			const enter = () =>
+				gsap.to(arrow, { x: '0.25em', duration: 0.3, ease: 'power2.out', overwrite: true });
+			const leave = () =>
+				gsap.to(arrow, { x: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
+
+			row.addEventListener('pointerenter', enter, { signal: controller.signal });
+			row.addEventListener('pointerleave', leave, { signal: controller.signal });
+			row.addEventListener('focusin', enter, { signal: controller.signal });
+			row.addEventListener('focusout', leave, { signal: controller.signal });
 		}
 
 		for (const row of workRows) {
@@ -167,38 +162,35 @@ const cubeFaces = [
 
 			let spin: gsap.core.Tween | null = null;
 
-			row.addEventListener(
-				'pointerenter',
-				() => {
-					gsap.to(faces, { opacity: 1, duration: 0.35, ease: 'power2.out', overwrite: true });
+			const enter = () => {
+				gsap.to(faces, { opacity: 1, duration: 0.35, ease: 'power2.out', overwrite: true });
 
-					if (spin) return;
+				if (spin) return;
 
-					spin = gsap.to(cube, {
-						rotationX: '+=360',
-						duration: 2.6,
-						ease: 'none',
-						repeat: -1,
-						overwrite: true,
-					});
-				},
-				{ signal: controller.signal },
-			);
+				spin = gsap.to(cube, {
+					rotationX: '+=360',
+					duration: 2.6,
+					ease: 'none',
+					repeat: -1,
+					overwrite: true,
+				});
+			};
 
-			row.addEventListener(
-				'pointerleave',
-				() => {
-					gsap.to(faces, { opacity: 0.05, duration: 0.35, ease: 'power2.out', overwrite: true });
+			const leave = () => {
+				gsap.to(faces, { opacity: 0.05, duration: 0.35, ease: 'power2.out', overwrite: true });
 
-					if (!spin) return;
-					spin.kill();
-					spin = null;
+				if (!spin) return;
+				spin.kill();
+				spin = null;
 
-					const settled = Math.round(Number(gsap.getProperty(cube, 'rotationX')) / 90) * 90;
-					gsap.to(cube, { rotationX: settled, duration: 0.45, ease: 'power3.out' });
-				},
-				{ signal: controller.signal },
-			);
+				const settled = Math.round(Number(gsap.getProperty(cube, 'rotationX')) / 90) * 90;
+				gsap.to(cube, { rotationX: settled, duration: 0.45, ease: 'power3.out' });
+			};
+
+			row.addEventListener('pointerenter', enter, { signal: controller.signal });
+			row.addEventListener('pointerleave', leave, { signal: controller.signal });
+			row.addEventListener('focusin', enter, { signal: controller.signal });
+			row.addEventListener('focusout', leave, { signal: controller.signal });
 		}
 
 		window.addEventListener('scroll', hide, { passive: true, signal: controller.signal });

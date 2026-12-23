@@ -52,6 +52,8 @@ const {
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { ScrollSmoother } from 'gsap/ScrollSmoother';
 	import { initActionHover } from '../lib/actionHover';
+	import { cleanupCursorText, initCursorText } from '../lib/cursorText';
+	import { initMicrointeractions } from '../lib/microinteractions';
 	import { markPageIntroDone } from '../lib/pageIntro';
 	import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
 
@@ -260,6 +262,7 @@ const {
 	});
 
 	document.addEventListener('astro:before-swap', () => {
+		cleanupCursorText();
 		smoother?.kill();
 		smoother = null;
 		ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
@@ -276,6 +279,8 @@ const {
 
 	document.addEventListener('astro:page-load', () => {
 		initActionHover(reduceMotion);
+		initMicrointeractions(reduceMotion);
+		initCursorText(reduceMotion);
 
 		if (introRunning) return;
 
