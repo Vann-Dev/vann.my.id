@@ -50,17 +50,28 @@ const cubeFaces = [
 <script>
 	import { gsap } from 'gsap';
 
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const workList = document.querySelector<HTMLElement>('[data-work-list]');
-	const workRows = Array.from(workList?.querySelectorAll<HTMLElement>('[data-work-row]') ?? []);
-	const workFollow = document.querySelector<HTMLElement>('[data-work-follow]');
-	const workFollowImage = document.querySelector<HTMLElement>('[data-work-follow-image]');
+	let cleanup: (() => void) | null = null;
 
-	if (reduceMotion) {
-		gsap.set(workList?.querySelectorAll('[data-work-face]') ?? [], { opacity: 1 });
-	}
+	function initWorkList() {
+		cleanup?.();
+		cleanup = null;
 
-	if (workList && workRows.length > 0 && workFollow && workFollowImage && !reduceMotion) {
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const workList = document.querySelector<HTMLElement>('[data-work-list]');
+		const workRows = Array.from(workList?.querySelectorAll<HTMLElement>('[data-work-row]') ?? []);
+		const workFollow = document.querySelector<HTMLElement>('[data-work-follow]');
+		const workFollowImage = document.querySelector<HTMLElement>('[data-work-follow-image]');
+
+		if (!workList) return;
+
+		if (reduceMotion) {
+			gsap.set(workList.querySelectorAll('[data-work-face]'), { opacity: 1 });
+			return;
+		}
+
+		if (workRows.length === 0 || !workFollow || !workFollowImage) return;
+
+		const controller = new AbortController();
 		const OFFSET = 24;
 		const toX = gsap.quickTo(workFollow, 'x', { duration: 0.45, ease: 'power3.out' });
 		const toY = gsap.quickTo(workFollow, 'y', { duration: 0.45, ease: 'power3.out' });
@@ -110,29 +121,41 @@ const cubeFaces = [
 			});
 		};
 
-		workList.addEventListener('pointermove', (event) => {
-			if (event.pointerType === 'touch') return;
+		workList.addEventListener(
+			'pointermove',
+			(event) => {
+				if (event.pointerType === 'touch') return;
 
-			const row = (event.target as HTMLElement | null)?.closest('[data-work-row]');
-			if (!row) {
-				hide();
-				return;
-			}
+				const row = (event.target as HTMLElement | null)?.closest('[data-work-row]');
+				if (!row) {
+					hide();
+					return;
+				}
 
-			show(event);
-		});
-		workList.addEventListener('pointerleave', hide);
+				show(event);
+			},
+			{ signal: controller.signal },
+		);
+		workList.addEventListener('pointerleave', hide, { signal: controller.signal });
 
 		for (const row of workRows) {
 			const arrow = row.querySelector<HTMLElement>('[data-work-arrow]');
 			if (!arrow) continue;
 
-			row.addEventListener('pointerenter', () => {
-				gsap.to(arrow, { x: '0.25em', duration: 0.3, ease: 'power2.out', overwrite: true });
-			});
-			row.addEventListener('pointerleave', () => {
-				gsap.to(arrow, { x: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
-			});
+			row.addEventListener(
+				'pointerenter',
+				() => {
+					gsap.to(arrow, { x: '0.25em', duration: 0.3, ease: 'power2.out', overwrite: true });
+				},
+				{ signal: controller.signal },
+			);
+			row.addEventListener(
+				'pointerleave',
+				() => {
+					gsap.to(arrow, { x: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
+				},
+				{ signal: controller.signal },
+			);
 		}
 
 		for (const row of workRows) {
@@ -144,33 +167,51 @@ const cubeFaces = [
 
 			let spin: gsap.core.Tween | null = null;
 
-			row.addEventListener('pointerenter', () => {
-				gsap.to(faces, { opacity: 1, duration: 0.35, ease: 'power2.out', overwrite: true });
+			row.addEventListener(
+				'pointerenter',
+				() => {
+					gsap.to(faces, { opacity: 1, duration: 0.35, ease: 'power2.out', overwrite: true });
 
-				if (spin) return;
+					if (spin) return;
 
-				spin = gsap.to(cube, {
-					rotationX: '+=360',
-					duration: 2.6,
-					ease: 'none',
-					repeat: -1,
-					overwrite: true,
-				});
-			});
+					spin = gsap.to(cube, {
+						rotationX: '+=360',
+						duration: 2.6,
+						ease: 'none',
+						repeat: -1,
+						overwrite: true,
+					});
+				},
+				{ signal: controller.signal },
+			);
 
-			row.addEventListener('pointerleave', () => {
-				gsap.to(faces, { opacity: 0.05, duration: 0.35, ease: 'power2.out', overwrite: true });
+			row.addEventListener(
+				'pointerleave',
+				() => {
+					gsap.to(faces, { opacity: 0.05, duration: 0.35, ease: 'power2.out', overwrite: true });
 
-				if (!spin) return;
-				spin.kill();
-				spin = null;
+					if (!spin) return;
+					spin.kill();
+					spin = null;
 
-				const settled = Math.round(Number(gsap.getProperty(cube, 'rotationX')) / 90) * 90;
-				gsap.to(cube, { rotationX: settled, duration: 0.45, ease: 'power3.out' });
-			});
+					const settled = Math.round(Number(gsap.getProperty(cube, 'rotationX')) / 90) * 90;
+					gsap.to(cube, { rotationX: settled, duration: 0.45, ease: 'power3.out' });
+				},
+				{ signal: controller.signal },
+			);
 		}
 
-		window.addEventListener('scroll', hide, { passive: true });
-		window.addEventListener('resize', hide, { passive: true });
+		window.addEventListener('scroll', hide, { passive: true, signal: controller.signal });
+		window.addEventListener('resize', hide, { passive: true, signal: controller.signal });
+
+		cleanup = () => {
+			controller.abort();
+			gsap.killTweensOf(workList.querySelectorAll('[data-work-cube], [data-work-face], [data-work-arrow]'));
+			gsap.killTweensOf(workFollow);
+			gsap.killTweensOf(workFollowImage);
+		};
 	}
+
+	document.addEventListener('astro:page-load', initWorkList);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
 </script>

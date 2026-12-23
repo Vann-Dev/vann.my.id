@@ -16,7 +16,7 @@ const works = await getWorks();
 >
 	<SiteHeader base="/" />
 
-	<main>
+	<main data-page="works">
 		<section class="works shell mt-[clamp(3.5rem,9.6vw,8rem)]" id="work">
 			<div class="mb-[clamp(1.4rem,3vw,2.15rem)] flex items-baseline justify-between gap-6">
 				<h2 class="works-title m-0 text-[clamp(2rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.035em]">All works</h2>
@@ -42,22 +42,26 @@ const works = await getWorks();
 
 <script>
 	import { gsap } from 'gsap';
-	import { initActionHover } from '../lib/actionHover';
 	import { whenPageIntroDone } from '../lib/pageIntro';
 
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	function initWorks() {
+		const main = document.querySelector<HTMLElement>('main[data-page="works"]');
+		if (!main) return;
 
-	initActionHover(reduceMotion);
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	whenPageIntroDone().then(() => {
-		if (reduceMotion) return;
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected || reduceMotion) return;
 
-		gsap.from('.works-title, .action', {
-			y: 14,
-			autoAlpha: 0,
-			duration: 0.65,
-			ease: 'power2.out',
-			stagger: 0.06,
+			gsap.from(main.querySelectorAll('.works-title, .action'), {
+				y: 14,
+				autoAlpha: 0,
+				duration: 0.65,
+				ease: 'power2.out',
+				stagger: 0.06,
+			});
 		});
-	});
+	}
+
+	document.addEventListener('astro:page-load', initWorks);
 </script>

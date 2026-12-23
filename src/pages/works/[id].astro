@@ -33,7 +33,7 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 >
 	<SiteHeader base="/" />
 
-	<main>
+	<main data-page="work">
 		<article class="shell">
 			<a
 				class="action mt-[clamp(2rem,4.5vw,3.5rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)]"
@@ -155,29 +155,33 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 
 <script>
 	import { gsap } from 'gsap';
-	import { initActionHover } from '../../lib/actionHover';
 	import { whenPageIntroDone } from '../../lib/pageIntro';
 
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	function initWorkDetail() {
+		const main = document.querySelector<HTMLElement>('main[data-page="work"]');
+		if (!main) return;
 
-	initActionHover(reduceMotion);
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	whenPageIntroDone().then(() => {
-		if (reduceMotion) return;
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected || reduceMotion) return;
 
-		gsap.from('[data-work-title]', {
-			y: 18,
-			autoAlpha: 0,
-			duration: 0.7,
-			ease: 'power3.out',
+			gsap.from(main.querySelectorAll('[data-work-title]'), {
+				y: 18,
+				autoAlpha: 0,
+				duration: 0.7,
+				ease: 'power3.out',
+			});
+
+			gsap.from(main.querySelectorAll('[data-work-media]'), {
+				y: 24,
+				autoAlpha: 0,
+				duration: 0.8,
+				ease: 'power3.out',
+				delay: 0.1,
+			});
 		});
+	}
 
-		gsap.from('[data-work-media]', {
-			y: 24,
-			autoAlpha: 0,
-			duration: 0.8,
-			ease: 'power3.out',
-			delay: 0.1,
-		});
-	});
+	document.addEventListener('astro:page-load', initWorkDetail);
 </script>

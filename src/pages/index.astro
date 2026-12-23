@@ -18,7 +18,7 @@ const approachStatement =
 <Layout>
 	<SiteHeader />
 
-	<main>
+	<main data-page="home">
 		<Hero />
 
 		<section class="shell relative z-10 bg-paper" id="approach">
@@ -66,130 +66,151 @@ const approachStatement =
 <script>
 	import { gsap } from 'gsap';
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
-	import { initActionHover } from '../lib/actionHover';
 	import { whenPageIntroDone } from '../lib/pageIntro';
 
 	gsap.registerPlugin(ScrollTrigger);
 
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let cleanup: (() => void) | null = null;
 
-	initActionHover(reduceMotion);
+	function initHome() {
+		cleanup?.();
+		cleanup = null;
 
-	const approachText = document.querySelector<HTMLElement>('[data-approach-statement]');
-	const approachStage = document.querySelector<HTMLElement>('[data-approach-stage]');
-	const approachWords = Array.from(
-		approachText?.querySelectorAll<HTMLElement>('[data-approach-word]') ?? [],
-	);
+		const main = document.querySelector<HTMLElement>('main[data-page="home"]');
+		if (!main) return;
 
-	if (approachText && approachStage && approachWords.length > 0 && !reduceMotion) {
-		const RADIUS = 170;
-		const PULL = 0.22;
-		const MAX_SHIFT = 18;
+		const controller = new AbortController();
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		const followers = approachWords.map((word) => ({
-			word,
-			toX: gsap.quickTo(word, 'x', { duration: 0.5, ease: 'power3.out' }),
-			toY: gsap.quickTo(word, 'y', { duration: 0.5, ease: 'power3.out' }),
-		}));
+		const approachText = main.querySelector<HTMLElement>('[data-approach-statement]');
+		const approachStage = main.querySelector<HTMLElement>('[data-approach-stage]');
+		const approachWords = Array.from(
+			approachText?.querySelectorAll<HTMLElement>('[data-approach-word]') ?? [],
+		);
 
-		const followPointer = (event: PointerEvent) => {
-			const box = approachText.getBoundingClientRect();
+		if (approachText && approachStage && approachWords.length > 0 && !reduceMotion) {
+			const RADIUS = 170;
+			const PULL = 0.22;
+			const MAX_SHIFT = 18;
 
-			for (const { word, toX, toY } of followers) {
-				const centerX = box.left + word.offsetLeft + word.offsetWidth / 2;
-				const centerY = box.top + word.offsetTop + word.offsetHeight / 2;
-				const dx = event.clientX - centerX;
-				const dy = event.clientY - centerY;
-				const distance = Math.hypot(dx, dy);
+			const followers = approachWords.map((word) => ({
+				word,
+				toX: gsap.quickTo(word, 'x', { duration: 0.5, ease: 'power3.out' }),
+				toY: gsap.quickTo(word, 'y', { duration: 0.5, ease: 'power3.out' }),
+			}));
 
-				if (distance > RADIUS) {
+			const followPointer = (event: PointerEvent) => {
+				const box = approachText.getBoundingClientRect();
+
+				for (const { word, toX, toY } of followers) {
+					const centerX = box.left + word.offsetLeft + word.offsetWidth / 2;
+					const centerY = box.top + word.offsetTop + word.offsetHeight / 2;
+					const dx = event.clientX - centerX;
+					const dy = event.clientY - centerY;
+					const distance = Math.hypot(dx, dy);
+
+					if (distance > RADIUS) {
+						toX(0);
+						toY(0);
+						continue;
+					}
+
+					const falloff = 1 - distance / RADIUS;
+					const strength = falloff * falloff * PULL;
+
+					toX(gsap.utils.clamp(-MAX_SHIFT, MAX_SHIFT, dx * strength));
+					toY(gsap.utils.clamp(-MAX_SHIFT, MAX_SHIFT, dy * strength));
+				}
+			};
+
+			const releaseWords = () => {
+				for (const { toX, toY } of followers) {
 					toX(0);
 					toY(0);
-					continue;
 				}
+			};
 
-				const falloff = 1 - distance / RADIUS;
-				const strength = falloff * falloff * PULL;
+			approachStage.addEventListener(
+				'pointermove',
+				(event) => {
+					if (event.pointerType === 'touch') return;
+					followPointer(event);
+				},
+				{ signal: controller.signal },
+			);
+			approachStage.addEventListener('pointerleave', releaseWords, { signal: controller.signal });
+		}
 
-				toX(gsap.utils.clamp(-MAX_SHIFT, MAX_SHIFT, dx * strength));
-				toY(gsap.utils.clamp(-MAX_SHIFT, MAX_SHIFT, dy * strength));
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected) return;
+
+			media.add(
+				{
+					isDesktop: '(min-width: 760px)',
+					reduceMotion: '(prefers-reduced-motion: reduce)',
+				},
+				(context) => {
+					const { reduceMotion } = context.conditions;
+
+					gsap.from(main.querySelectorAll('[data-hero-name-word]'), {
+						yPercent: 14,
+						autoAlpha: 0,
+						duration: reduceMotion ? 0 : 0.9,
+						ease: 'power3.out',
+						stagger: 0.08,
+					});
+				},
+			);
+
+			media.add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.from(main.querySelectorAll('.role, .works-title, .action'), {
+					y: 14,
+					autoAlpha: 0,
+					duration: 0.65,
+					ease: 'power2.out',
+					stagger: 0.06,
+					delay: 0.25,
+				});
+			});
+
+			const statement = main.querySelector<HTMLElement>('[data-approach-statement]');
+			const statementStage = main.querySelector<HTMLElement>('[data-approach-stage]');
+			const statementChars = Array.from(
+				statement?.querySelectorAll<HTMLElement>('[data-approach-char]') ?? [],
+			);
+
+			if (statementStage && statement && statementChars.length > 0) {
+				if (reduceMotion) {
+					gsap.set(statementChars, { opacity: 1 });
+				} else {
+					gsap
+						.timeline({
+							scrollTrigger: {
+								trigger: statementStage,
+								start: 'top top',
+								end: '+=180%',
+								pin: statementStage,
+								anticipatePin: 1,
+								scrub: 0.6,
+							},
+						})
+						.to(statementChars, {
+							opacity: 1,
+							duration: 1,
+							ease: 'none',
+							stagger: { amount: 2.2 },
+						});
+				}
 			}
-		};
-
-		const releaseWords = () => {
-			for (const { toX, toY } of followers) {
-				toX(0);
-				toY(0);
-			}
-		};
-
-		approachStage.addEventListener('pointermove', (event) => {
-			if (event.pointerType === 'touch') return;
-			followPointer(event);
 		});
-		approachStage.addEventListener('pointerleave', releaseWords);
+
+		cleanup = () => {
+			controller.abort();
+			media.revert();
+		};
 	}
 
-
-	whenPageIntroDone().then(() => {
-		gsap.matchMedia().add(
-			{
-				isDesktop: '(min-width: 760px)',
-				reduceMotion: '(prefers-reduced-motion: reduce)',
-			},
-			(context) => {
-				const { isDesktop, reduceMotion } = context.conditions;
-
-				gsap.from('[data-hero-name-word]', {
-					yPercent: 14,
-					autoAlpha: 0,
-					duration: reduceMotion ? 0 : 0.9,
-					ease: 'power3.out',
-					stagger: 0.08,
-				});
-
-			},
-		);
-
-		gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-			gsap.from('.role, .works-title, .action', {
-				y: 14,
-				autoAlpha: 0,
-				duration: 0.65,
-				ease: 'power2.out',
-				stagger: 0.06,
-				delay: 0.25,
-			});
-		});
-
-		const statement = document.querySelector<HTMLElement>('[data-approach-statement]');
-		const statementStage = document.querySelector<HTMLElement>('[data-approach-stage]');
-		const statementChars = Array.from(
-			statement?.querySelectorAll<HTMLElement>('[data-approach-char]') ?? [],
-		);
-
-		if (statementStage && statement && statementChars.length > 0) {
-			if (reduceMotion) {
-				gsap.set(statementChars, { opacity: 1 });
-			} else {
-				gsap
-					.timeline({
-						scrollTrigger: {
-							trigger: statementStage,
-							start: 'top top',
-							end: '+=180%',
-							pin: statementStage,
-							anticipatePin: 1,
-							scrub: 0.6,
-						},
-					})
-					.to(statementChars, {
-						opacity: 1,
-						duration: 1,
-						ease: 'none',
-						stagger: { amount: 2.2 },
-					});
-			}
-		}
-	});
+	document.addEventListener('astro:page-load', initHome);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
 </script>

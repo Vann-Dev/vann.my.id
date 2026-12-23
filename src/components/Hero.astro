@@ -100,29 +100,46 @@ const introLines = [
 
 	gsap.registerPlugin(ScrollTrigger);
 
-	const frame = document.querySelector<HTMLElement>('.hero-flip');
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const heroSection = document.querySelector<HTMLElement>('.hero-name')?.closest<HTMLElement>('section');
+	let cleanup: (() => void) | null = null;
 
-	if (heroSection && !reduceMotion) {
-		gsap.to(heroSection, {
-			scale: 0.94,
-			autoAlpha: 0.3,
-			transformOrigin: '50% 0%',
-			ease: 'none',
-			scrollTrigger: {
-				trigger: heroSection,
-				start: 'top top',
-				end: 'bottom top',
-				pin: true,
-				pinSpacing: false,
-				anticipatePin: 1,
-				scrub: 0.6,
-			},
-		});
-	}
+	function initHero() {
+		cleanup?.();
+		cleanup = null;
 
-	const name = document.querySelector<HTMLElement>('[data-hero-name]');
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const heroSection = document.querySelector<HTMLElement>('.hero-name')?.closest<HTMLElement>('section');
+		if (!heroSection) return;
+
+		const controller = new AbortController();
+		const extraCleanups: Array<() => void> = [];
+		const frame = heroSection.querySelector<HTMLElement>('.hero-flip');
+		let flipCall: gsap.core.Tween | null = null;
+
+		if (!reduceMotion) {
+			whenPageIntroDone().then(() => {
+				window.requestAnimationFrame(() => {
+					if (!heroSection.isConnected) return;
+
+					gsap.to(heroSection, {
+						scale: 0.94,
+						autoAlpha: 0.3,
+						transformOrigin: '50% 0%',
+						ease: 'none',
+						scrollTrigger: {
+							trigger: heroSection,
+							start: 'top top',
+							end: 'bottom top',
+							pin: true,
+							pinSpacing: false,
+							anticipatePin: 1,
+							scrub: 0.6,
+						},
+					});
+				});
+			});
+		}
+
+	const name = heroSection.querySelector<HTMLElement>('[data-hero-name]');
 
 	if (name) {
 		const letters = Array.from(name.querySelectorAll<HTMLElement>('[data-hero-letter]'));
@@ -140,28 +157,34 @@ const introLines = [
 
 			const settle = () => {
 				window.clearInterval(frameTimer);
+				window.clearTimeout(resetTimer);
 				frameTimer = 0;
+				resetTimer = 0;
 				gsap.to(glitch, { autoAlpha: 0, duration: 0.08, overwrite: true });
 				gsap.to(base, { autoAlpha: 1, duration: 0.08, overwrite: true });
 			};
 
-			letter.addEventListener('pointerenter', () => {
-				if (reduceMotion) return;
+			letter.addEventListener(
+				'pointerenter',
+				() => {
+					if (reduceMotion) return;
 
-				window.clearInterval(frameTimer);
-				window.clearTimeout(resetTimer);
+					window.clearInterval(frameTimer);
+					window.clearTimeout(resetTimer);
 
-				gsap.set(base, { autoAlpha: 0 });
-				gsap.set(glitch, { autoAlpha: 1 });
+					gsap.set(base, { autoAlpha: 0 });
+					gsap.set(glitch, { autoAlpha: 1 });
 
-				const tick = () => {
-					glitch.textContent = randomGlyph();
-				};
+					const tick = () => {
+						glitch.textContent = randomGlyph();
+					};
 
-				tick();
-				frameTimer = window.setInterval(tick, 50);
-				resetTimer = window.setTimeout(settle, 500);
-			});
+					tick();
+					frameTimer = window.setInterval(tick, 50);
+					resetTimer = window.setTimeout(settle, 500);
+				},
+				{ signal: controller.signal },
+			);
 		}
 	}
 
@@ -188,19 +211,22 @@ const introLines = [
 							onComplete: () => {
 								gsap.set(outgoing, { autoAlpha: 0, scale: 0.92 });
 								active = next;
-								gsap.delayedCall(3, advance);
+								if (heroSection.isConnected) flipCall = gsap.delayedCall(3, advance);
 							},
 						})
 						.to(outgoing, { scale: 1.18, autoAlpha: 0, duration: 0.9, ease: 'power2.inOut' }, 0)
 						.to(incoming, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 0.25);
 				};
 
-				whenPageIntroDone().then(() => gsap.delayedCall(3, advance));
+				whenPageIntroDone().then(() => {
+					if (!heroSection.isConnected) return;
+					flipCall = gsap.delayedCall(3, advance);
+				});
 			}
 		}
 	}
 
-	const drop = document.querySelector<HTMLElement>('[data-hero-drop]');
+	const drop = heroSection.querySelector<HTMLElement>('[data-hero-drop]');
 	const hero = drop?.closest<HTMLElement>('section');
 	const wordEls = Array.from(drop?.querySelectorAll<HTMLElement>('[data-hero-word]') ?? []);
 
@@ -597,25 +623,45 @@ const introLines = [
 			activate();
 		};
 
-		drop.addEventListener('click', activate);
-		drop.addEventListener('keydown', onKeydown);
+		drop.addEventListener('click', activate, { signal: controller.signal });
+		drop.addEventListener('keydown', onKeydown, { signal: controller.signal });
 
-		window.addEventListener('resize', () => {
-			if (!active) return;
+		window.addEventListener(
+			'resize',
+			() => {
+				if (!active) return;
 
+				window.clearTimeout(resizeTimer);
+				resizeTimer = window.setTimeout(() => {
+					refreshArena();
+
+					for (const body of bodies) {
+						if (body.dragging) continue;
+						body.x = clamp(minXOffset(body), maxXOffset(body), body.x);
+						body.y = clamp(ceilingOffset(body), floorOffset(body), body.y);
+					}
+
+					paint();
+					startTicker();
+				}, 200);
+			},
+			{ signal: controller.signal },
+		);
+
+		extraCleanups.push(() => {
+			stopTicker();
 			window.clearTimeout(resizeTimer);
-			resizeTimer = window.setTimeout(() => {
-				refreshArena();
-
-				for (const body of bodies) {
-					if (body.dragging) continue;
-					body.x = clamp(minXOffset(body), maxXOffset(body), body.x);
-					body.y = clamp(ceilingOffset(body), floorOffset(body), body.y);
-				}
-
-				paint();
-				startTicker();
-			}, 200);
 		});
 	}
+
+		cleanup = () => {
+			controller.abort();
+			flipCall?.kill();
+			extraCleanups.forEach((fn) => fn());
+			gsap.killTweensOf(heroSection);
+		};
+	}
+
+	document.addEventListener('astro:page-load', initHero);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
 </script>

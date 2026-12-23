@@ -49,14 +49,22 @@ const { base = '' } = Astro.props;
 <script>
 	import { gsap } from 'gsap';
 
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const menu = document.querySelector<HTMLElement>('#mobile-menu');
-	const menuSheet = document.querySelector<HTMLElement>('[data-menu-sheet]');
-	const menuInner = document.querySelector<HTMLElement>('.menu-inner');
-	const closeButton = document.querySelector<HTMLButtonElement>('.menu-close');
-	const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+	let cleanup: (() => void) | null = null;
 
-	if (menu && menuSheet && menuInner && closeButton && toggle) {
+	function initMobileMenu() {
+		cleanup?.();
+		cleanup = null;
+
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const menu = document.querySelector<HTMLElement>('#mobile-menu');
+		const menuSheet = document.querySelector<HTMLElement>('[data-menu-sheet]');
+		const menuInner = document.querySelector<HTMLElement>('.menu-inner');
+		const closeButton = document.querySelector<HTMLButtonElement>('.menu-close');
+		const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+
+		if (!menu || !menuSheet || !menuInner || !closeButton || !toggle) return;
+
+		const controller = new AbortController();
 		const menuLinks = menu.querySelectorAll<HTMLElement>('.menu-link');
 		let isOpen = false;
 		let openTimeline: gsap.core.Timeline | null = null;
@@ -84,10 +92,10 @@ const { base = '' } = Astro.props;
 				}
 			};
 
-			link.addEventListener('pointerenter', enter);
-			link.addEventListener('pointerleave', leave);
-			link.addEventListener('focusin', enter);
-			link.addEventListener('focusout', leave);
+			link.addEventListener('pointerenter', enter, { signal: controller.signal });
+			link.addEventListener('pointerleave', leave, { signal: controller.signal });
+			link.addEventListener('focusin', enter, { signal: controller.signal });
+			link.addEventListener('focusout', leave, { signal: controller.signal });
 		});
 
 		const showMenu = () => {
@@ -155,20 +163,42 @@ const { base = '' } = Astro.props;
 			closeTimeline.to(menuSheet, { yPercent: -100, duration: 0.42, ease: 'power3.inOut' }, '>-0.22');
 		};
 
-		document.addEventListener('mobile-menu:toggle', () => {
-			if (isOpen) hideMenu();
-			else showMenu();
-		});
+		document.addEventListener(
+			'mobile-menu:toggle',
+			() => {
+				if (isOpen) hideMenu();
+				else showMenu();
+			},
+			{ signal: controller.signal },
+		);
 
-		closeButton.addEventListener('click', hideMenu);
-		menuLinks.forEach((link) => link.addEventListener('click', hideMenu));
+		closeButton.addEventListener('click', hideMenu, { signal: controller.signal });
+		menuLinks.forEach((link) => link.addEventListener('click', hideMenu, { signal: controller.signal }));
 
-		document.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') hideMenu();
-		});
+		document.addEventListener(
+			'keydown',
+			(event) => {
+				if (event.key === 'Escape') hideMenu();
+			},
+			{ signal: controller.signal },
+		);
 
-		window.addEventListener('resize', () => {
-			if (window.innerWidth > 767) hideMenu();
-		});
+		window.addEventListener(
+			'resize',
+			() => {
+				if (window.innerWidth > 767) hideMenu();
+			},
+			{ signal: controller.signal },
+		);
+
+		cleanup = () => {
+			openTimeline?.kill();
+			closeTimeline?.kill();
+			document.body.style.overflow = '';
+			controller.abort();
+		};
 	}
+
+	document.addEventListener('astro:page-load', initMobileMenu);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
 </script>

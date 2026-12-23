@@ -45,6 +45,12 @@
 		@apply bg-ink text-paper;
 	}
 
+	/* The page transition itself is GSAP-driven; don't let the browser add a second crossfade. */
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+
 	@media (scripting: none) {
 		#page-loader {
 			display: none;

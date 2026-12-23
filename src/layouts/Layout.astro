@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import PageLoader from '../components/PageLoader.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
 	title?: string;
@@ -25,12 +26,21 @@ const {
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
 		<title>{title}</title>
+		<ClientRouter />
 	</head>
 	<body class="overflow-x-hidden">
 		<PageLoader />
+		<div
+			id="page-transition"
+			class="pointer-events-none invisible fixed inset-0 z-[60] bg-paper opacity-0"
+			aria-hidden="true"
+			transition:persist="page-transition"
+		></div>
 		<div id="smooth-wrapper">
 			<div id="smooth-content">
-				<slot />
+				<div id="page-content">
+					<slot />
+				</div>
 			</div>
 		</div>
 		<slot name="overlay" />
@@ -41,42 +51,86 @@ const {
 	import { gsap } from 'gsap';
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import { ScrollSmoother } from 'gsap/ScrollSmoother';
-	import { PAGE_INTRO_DONE_EVENT } from '../lib/pageIntro';
+	import { initActionHover } from '../lib/actionHover';
+	import { markPageIntroDone } from '../lib/pageIntro';
+	import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
 
 	gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const content = document.querySelector<HTMLElement>('#smooth-content');
 	const loader = document.querySelector<HTMLElement>('#page-loader');
 	const loaderCount = loader?.querySelector<HTMLElement>('.page-loader-count');
 	const loaderBar = loader?.querySelector<HTMLElement>('.page-loader-bar');
+	const transitionCurtain = document.querySelector<HTMLElement>('#page-transition');
 	let smoother: ScrollSmoother | null = null;
+	let introRunning = false;
+	let transitionPending = false;
 
-	if (content) {
+	function setupSmoother() {
+		if (reduceMotion || smoother) return;
+
+		const content = document.querySelector<HTMLElement>('#smooth-content');
+		if (!content) return;
+
+		const effects = window.matchMedia('(min-width: 768px)').matches;
+
+		smoother = ScrollSmoother.create({
+			wrapper: '#smooth-wrapper',
+			content,
+			smooth: 1.2,
+			smoothTouch: 0,
+			effects,
+		});
+	}
+
+	function hideLoader() {
+		if (!loader) return;
+
+		loader.dataset.introDone = 'true';
+		gsap.set(loader, { autoAlpha: 0, pointerEvents: 'none' });
+	}
+
+	function scrollToHash() {
+		const id = decodeURIComponent(window.location.hash.slice(1));
+		if (!id) return;
+
+		const target = document.getElementById(id);
+		if (!target) return;
+
+		if (smoother) smoother.scrollTo(target, false, 'top top');
+		else target.scrollIntoView();
+	}
+
+	const pageContent = document.querySelector<HTMLElement>('#page-content');
+
+	if (pageContent) {
 		if (!reduceMotion) {
-			const effects = window.matchMedia('(min-width: 768px)').matches;
-
-			smoother = ScrollSmoother.create({
-				wrapper: '#smooth-wrapper',
-				content: '#smooth-content',
-				smooth: 1.2,
-				smoothTouch: 0,
-				effects,
-			});
+			setupSmoother();
 		}
 
-		if (loader && loaderCount && loaderBar && !reduceMotion) {
+		if (loader && loaderCount && loaderBar && !reduceMotion && loader.dataset.introDone !== 'true') {
+			introRunning = true;
 			smoother?.paused(true);
-			runPageIntro({ loader, loaderCount, loaderBar, onDone: () => smoother?.paused(false) });
+			runPageIntro({
+				content: pageContent,
+				loader,
+				loaderCount,
+				loaderBar,
+				onDone: () => {
+					introRunning = false;
+					smoother?.paused(false);
+					ScrollTrigger.refresh();
+				},
+			});
 		} else {
-			loader?.remove();
-			document.documentElement.dataset.pageIntro = 'done';
-			document.dispatchEvent(new CustomEvent(PAGE_INTRO_DONE_EVENT));
-			gsap.set(content, { autoAlpha: 1 });
+			hideLoader();
+			markPageIntroDone();
+			gsap.set(pageContent, { autoAlpha: 1 });
 		}
 	}
 
 	interface PageIntro {
+		content: HTMLElement;
 		loader: HTMLElement;
 		loaderCount: HTMLElement;
 		loaderBar: HTMLElement;
@@ -91,7 +145,7 @@ const {
 		});
 	}
 
-	function runPageIntro({ loader, loaderCount, loaderBar, onDone }: PageIntro) {
+	function runPageIntro({ content, loader, loaderCount, loaderBar, onDone }: PageIntro) {
 		gsap.set(content, { autoAlpha: 0, scale: 0.985 });
 		gsap.set(loader, { autoAlpha: 1 });
 		document.body.style.overflow = 'hidden';
@@ -128,10 +182,9 @@ const {
 					gsap
 						.timeline({
 							onComplete: () => {
-								loader.remove();
+								hideLoader();
 								document.body.style.overflow = '';
-								document.documentElement.dataset.pageIntro = 'done';
-								document.dispatchEvent(new CustomEvent(PAGE_INTRO_DONE_EVENT));
+								markPageIntroDone();
 								onDone();
 							},
 						})
@@ -151,6 +204,125 @@ const {
 			});
 		});
 	}
+
+	document.addEventListener('astro:before-preparation', (event) => {
+		const preparation = event as TransitionBeforePreparationEvent;
+		const originalLoader = preparation.loader;
+
+		preparation.loader = async () => {
+			await originalLoader(preparation);
+
+			if (preparation.defaultPrevented || preparation.signal.aborted) return;
+
+			transitionPending = true;
+
+			if (reduceMotion) return;
+
+			const content = document.querySelector<HTMLElement>('#page-content');
+			if (!content) return;
+
+			await new Promise<void>((resolve) => {
+				let exitTween: gsap.core.Tween | null = null;
+
+				const finish = () => {
+					preparation.signal.removeEventListener('abort', onAbort);
+					resolve();
+				};
+				const onAbort = () => {
+					exitTween?.kill();
+					finish();
+				};
+
+				if (transitionCurtain) {
+					gsap.killTweensOf(transitionCurtain);
+					gsap.set(transitionCurtain, { yPercent: 100, autoAlpha: 1, pointerEvents: 'none' });
+					exitTween = gsap.to(transitionCurtain, {
+						yPercent: 0,
+						duration: 0.36,
+						ease: 'power3.inOut',
+						onComplete: finish,
+						onInterrupt: finish,
+					});
+				} else {
+					exitTween = gsap.to(content, {
+						autoAlpha: 0,
+						y: -18,
+						duration: 0.32,
+						ease: 'power2.in',
+						onComplete: finish,
+						onInterrupt: finish,
+					});
+				}
+
+				preparation.signal.addEventListener('abort', onAbort, { once: true });
+			});
+		};
+	});
+
+	document.addEventListener('astro:before-swap', () => {
+		smoother?.kill();
+		smoother = null;
+		ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+	});
+
+	document.addEventListener('astro:after-swap', () => {
+		const content = document.querySelector<HTMLElement>('#page-content');
+		if (content && !reduceMotion && !transitionCurtain) {
+			gsap.set(content, { autoAlpha: 0, y: 18 });
+		}
+
+		setupSmoother();
+	});
+
+	document.addEventListener('astro:page-load', () => {
+		initActionHover(reduceMotion);
+
+		if (introRunning) return;
+
+		const content = document.querySelector<HTMLElement>('#page-content');
+		if (!content) return;
+
+		setupSmoother();
+
+		const finish = () => {
+			markPageIntroDone();
+			ScrollTrigger.refresh();
+			if (transitionPending) {
+				transitionPending = false;
+				window.requestAnimationFrame(scrollToHash);
+			}
+		};
+
+		if (transitionPending && !reduceMotion) {
+			if (transitionCurtain) {
+				gsap.set(content, { autoAlpha: 1, y: 0, clearProps: 'transform' });
+				gsap.killTweensOf(transitionCurtain);
+				gsap.set(transitionCurtain, { yPercent: 0, autoAlpha: 1 });
+				gsap.to(transitionCurtain, {
+					yPercent: -100,
+					duration: 0.5,
+					ease: 'power3.inOut',
+					onComplete: () => {
+						gsap.set(transitionCurtain, { autoAlpha: 0, yPercent: 0 });
+						finish();
+					},
+				});
+			} else {
+				gsap.to(content, {
+					autoAlpha: 1,
+					y: 0,
+					duration: 0.5,
+					ease: 'power2.out',
+					clearProps: 'opacity,visibility,transform',
+					onComplete: finish,
+				});
+			}
+		} else {
+			gsap.set(content, { autoAlpha: 1, y: 0, clearProps: 'transform' });
+			if (transitionCurtain) gsap.set(transitionCurtain, { autoAlpha: 0, yPercent: 0 });
+			finish();
+		}
+	});
 
 	window.addEventListener('beforeunload', () => smoother?.kill());
 </script>

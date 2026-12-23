@@ -50,44 +50,48 @@ const { base = '' } = Astro.props;
 <script>
 	import { gsap } from 'gsap';
 
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
-	const burgerMiddle = toggle?.querySelector<HTMLElement>('.menu-line-mid');
+	function initSiteHeader() {
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+		const burgerMiddle = toggle?.querySelector<HTMLElement>('.menu-line-mid');
 
-	const hoverLink = (link: HTMLElement) => {
-		const line = link.querySelector<HTMLElement>('.link-line');
-		if (!line) return;
+		const hoverLink = (link: HTMLElement) => {
+			const line = link.querySelector<HTMLElement>('.link-line');
+			if (!line) return;
 
-		gsap.set(line, { scaleX: 0, transformOrigin: 'left center' });
+			gsap.set(line, { scaleX: 0, transformOrigin: 'left center' });
 
-		const enter = () =>
-			gsap.to(line, { scaleX: 1, duration: reduceMotion ? 0 : 0.35, ease: 'power2.out', overwrite: true });
-		const leave = () =>
-			gsap.to(line, { scaleX: 0, duration: reduceMotion ? 0 : 0.28, ease: 'power2.out', overwrite: true });
+			const enter = () =>
+				gsap.to(line, { scaleX: 1, duration: reduceMotion ? 0 : 0.35, ease: 'power2.out', overwrite: true });
+			const leave = () =>
+				gsap.to(line, { scaleX: 0, duration: reduceMotion ? 0 : 0.28, ease: 'power2.out', overwrite: true });
 
-		link.addEventListener('pointerenter', enter);
-		link.addEventListener('pointerleave', leave);
-		link.addEventListener('focusin', enter);
-		link.addEventListener('focusout', leave);
-	};
+			link.addEventListener('pointerenter', enter);
+			link.addEventListener('pointerleave', leave);
+			link.addEventListener('focusin', enter);
+			link.addEventListener('focusout', leave);
+		};
 
-	document.querySelectorAll<HTMLElement>('.wordmark, .nav-link').forEach(hoverLink);
+		document.querySelectorAll<HTMLElement>('.wordmark, .nav-link').forEach(hoverLink);
 
-	if (toggle && burgerMiddle) {
-		gsap.set(burgerMiddle, { x: '0.4rem' });
+		if (toggle && burgerMiddle) {
+			gsap.set(burgerMiddle, { x: '0.4rem' });
 
-		const burgerIn = () =>
-			gsap.to(burgerMiddle, { x: 0, duration: reduceMotion ? 0 : 0.3, ease: 'power2.out' });
-		const burgerOut = () =>
-			gsap.to(burgerMiddle, { x: '0.4rem', duration: reduceMotion ? 0 : 0.3, ease: 'power2.out' });
+			const burgerIn = () =>
+				gsap.to(burgerMiddle, { x: 0, duration: reduceMotion ? 0 : 0.3, ease: 'power2.out' });
+			const burgerOut = () =>
+				gsap.to(burgerMiddle, { x: '0.4rem', duration: reduceMotion ? 0 : 0.3, ease: 'power2.out' });
 
-		toggle.addEventListener('pointerenter', burgerIn);
-		toggle.addEventListener('pointerleave', burgerOut);
-		toggle.addEventListener('focusin', burgerIn);
-		toggle.addEventListener('focusout', burgerOut);
+			toggle.addEventListener('pointerenter', burgerIn);
+			toggle.addEventListener('pointerleave', burgerOut);
+			toggle.addEventListener('focusin', burgerIn);
+			toggle.addEventListener('focusout', burgerOut);
 
-		toggle.addEventListener('click', () => {
-			document.dispatchEvent(new CustomEvent('mobile-menu:toggle'));
-		});
+			toggle.addEventListener('click', () => {
+				document.dispatchEvent(new CustomEvent('mobile-menu:toggle'));
+			});
+		}
 	}
+
+	document.addEventListener('astro:page-load', initSiteHeader);
 </script>
