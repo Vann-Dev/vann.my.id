@@ -91,6 +91,13 @@ const introLines = [
 			</Fragment>
 		))}
 	</p>
+	<p
+		class="mx-auto mt-[clamp(0.9rem,2vh,1.4rem)] mb-0 text-center text-[clamp(0.6875rem,1vw,0.8125rem)] uppercase tracking-[0.08em] text-muted"
+		data-hero-drop-notice
+	>
+		<span class="mb-[0.4rem] block text-[1.15em] leading-none" aria-hidden="true">↑</span>
+		Click the words to play.
+	</p>
 	<span id="hero-drop-hint" class="sr-only">Activate to drop every word with gravity. Drag any word and release it to make it fall again.</span>
 </section>
 
@@ -228,6 +235,7 @@ const introLines = [
 	}
 
 	const drop = heroSection.querySelector<HTMLElement>('[data-hero-drop]');
+	const dropNotice = heroSection.querySelector<HTMLElement>('[data-hero-drop-notice]');
 	const hero = drop?.closest<HTMLElement>('section');
 	const wordEls = Array.from(drop?.querySelectorAll<HTMLElement>('[data-hero-word]') ?? []);
 
@@ -600,6 +608,15 @@ const introLines = [
 			drop.removeEventListener('click', activate);
 			drop.removeEventListener('keydown', onKeydown);
 
+			if (dropNotice) {
+				gsap.to(dropNotice, {
+					autoAlpha: 0,
+					y: -4,
+					duration: reduceMotion ? 0 : 0.35,
+					ease: 'power2.out',
+				});
+			}
+
 			window.dispatchEvent(new CustomEvent('cursor-text:remove', { detail: { el: drop } }));
 			gsap.set(drop, { x: 0, y: 0 });
 			measure();
@@ -662,6 +679,7 @@ const introLines = [
 			flipCall?.kill();
 			extraCleanups.forEach((fn) => fn());
 			gsap.killTweensOf(heroSection);
+			if (dropNotice) gsap.killTweensOf(dropNotice);
 		};
 	}
 

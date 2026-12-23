@@ -18,7 +18,7 @@ const cvUrl = 'https://cv.vann.my.id';
 				class="mb-0 mt-[clamp(1.2rem,2.5vw,1.8rem)] max-w-[34ch] text-[clamp(0.9375rem,1.45vw,1.0625rem)] leading-[1.45] text-muted"
 				data-cv-intro
 			>
-				Scan the code with your phone to open the live CV, or use the direct link below.
+				Click the QR code to open the live CV.
 			</p>
 			<a
 				class="action mt-[clamp(1.4rem,3vw,2.2rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.9375rem,1.55vw,1.0625rem)]"
@@ -37,15 +37,15 @@ const cvUrl = 'https://cv.vann.my.id';
 			data-cv-card
 		>
 			<figcaption class="mb-[clamp(0.65rem,1.2vw,0.9rem)] flex items-baseline justify-between gap-6 text-[clamp(0.6875rem,0.95vw,0.75rem)] uppercase tracking-[0.08em] text-muted">
-				<span>[ Scan ]</span>
+				<span>[ Click ]</span>
 				<span>CV</span>
 			</figcaption>
 			<a
 				class="block w-fit focus-visible:outline-2 focus-visible:outline-offset-4"
 				href={cvUrl}
-				target="_blank"
-				rel="noreferrer"
 				aria-label="Open CV at cv.vann.my.id"
+				data-cv-qr
+				data-external-transition="none"
 			>
 				<img
 					src="/images/cv-qr-code.png"
@@ -80,8 +80,159 @@ const cvUrl = 'https://cv.vann.my.id';
 		const section = document.querySelector<HTMLElement>('[data-cv]');
 		if (!section) return;
 
+		const controller = new AbortController();
 		const media = gsap.matchMedia();
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const qrLink = section.querySelector<HTMLAnchorElement>('[data-cv-qr]');
+		let transitionOverlay: HTMLElement | null = null;
+		let transitionTimeline: gsap.core.Timeline | null = null;
+		let originalImage: HTMLImageElement | null = null;
+		let transitioning = false;
+
+		if (qrLink && !reduceMotion) {
+			qrLink.addEventListener(
+				'click',
+				(event) => {
+					if (
+						event.button !== 0 ||
+						event.metaKey ||
+						event.ctrlKey ||
+						event.shiftKey ||
+						event.altKey
+					) {
+						return;
+					}
+
+					const image = qrLink.querySelector<HTMLImageElement>('img');
+					if (!image) return;
+
+					event.preventDefault();
+					if (transitioning) return;
+					transitioning = true;
+					originalImage = image;
+
+					const rect = image.getBoundingClientRect();
+					const destination = qrLink.href;
+					const padding = Math.max(14, Math.min(24, rect.width * 0.08));
+					const overlay = document.createElement('div');
+					overlay.className = 'fixed inset-0 z-[70]';
+					overlay.setAttribute('aria-hidden', 'true');
+
+					const backdrop = document.createElement('div');
+					backdrop.className = 'absolute inset-0 bg-paper';
+
+					const clone = image.cloneNode(true) as HTMLImageElement;
+					clone.alt = '';
+					clone.className = '';
+					Object.assign(clone.style, {
+						position: 'fixed',
+						left: `${rect.left}px`,
+						top: `${rect.top}px`,
+						width: `${rect.width}px`,
+						height: `${rect.height}px`,
+						maxWidth: 'none',
+						objectFit: 'contain',
+						backgroundColor: '#ffffff',
+						boxShadow: '0 24px 80px rgba(16,16,16,0.18)',
+					});
+
+					const frame = document.createElement('div');
+					frame.className = 'pointer-events-none';
+					Object.assign(frame.style, {
+						position: 'fixed',
+						left: `${rect.left - padding}px`,
+						top: `${rect.top - padding}px`,
+						width: `${rect.width + padding * 2}px`,
+						height: `${rect.height + padding * 2}px`,
+					});
+
+					const cornerPositions = [
+						'left-0 top-0 border-l-[1.5px] border-t-[1.5px]',
+						'right-0 top-0 border-r-[1.5px] border-t-[1.5px]',
+						'bottom-0 left-0 border-b-[1.5px] border-l-[1.5px]',
+						'bottom-0 right-0 border-b-[1.5px] border-r-[1.5px]',
+					];
+					const corners = cornerPositions.map((position) => {
+						const corner = document.createElement('span');
+						corner.className = `absolute size-[clamp(1.25rem,3vw,2rem)] border-ink ${position}`;
+						frame.append(corner);
+						return corner;
+					});
+
+					const scanLine = document.createElement('div');
+					scanLine.className =
+						'absolute inset-x-[0.75rem] top-0 h-[2px] bg-paper mix-blend-difference';
+					frame.append(scanLine);
+
+					const label = document.createElement('p');
+					label.className =
+						'fixed m-0 text-center text-[clamp(0.6875rem,1vw,0.75rem)] uppercase tracking-[0.08em] text-muted';
+					label.textContent = 'Scanning QR';
+					Object.assign(label.style, {
+						left: `${rect.left - padding}px`,
+						top: `${rect.top + rect.height + padding + 12}px`,
+						width: `${rect.width + padding * 2}px`,
+					});
+
+					overlay.append(backdrop, clone, frame, label);
+					document.body.append(overlay);
+
+					transitionOverlay = overlay;
+
+					gsap.set(backdrop, { autoAlpha: 0 });
+					gsap.set(frame, { autoAlpha: 0, scale: 0.94 });
+					gsap.set(corners, { autoAlpha: 0, scale: 0.72 });
+					gsap.set(scanLine, { autoAlpha: 0, y: 0 });
+					gsap.set(label, { autoAlpha: 0, y: 6 });
+					gsap.set(image, { autoAlpha: 0 });
+
+					const scanDistance = Math.max(0, frame.offsetHeight - 2);
+
+					transitionTimeline = gsap.timeline({
+						onComplete: () => {
+							window.location.assign(destination);
+						},
+					});
+					transitionTimeline
+						.to(backdrop, { autoAlpha: 1, duration: 0.28, ease: 'power2.out' }, 0)
+						.to(
+							frame,
+							{ autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power3.out' },
+							0.05,
+						)
+						.to(
+							corners,
+							{
+								autoAlpha: 1,
+								scale: 1,
+								duration: 0.3,
+								ease: 'power3.out',
+								stagger: 0.04,
+							},
+							0.12,
+						)
+						.to(
+							label,
+							{ autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' },
+							0.18,
+						)
+						.to(scanLine, { autoAlpha: 1, duration: 0.08 }, 0.28)
+						.to(
+							scanLine,
+							{
+								y: scanDistance,
+								duration: 0.6,
+								ease: 'none',
+								repeat: 1,
+								yoyo: true,
+							},
+							0.32,
+						)
+						.to({}, { duration: 0.25 });
+				},
+				{ signal: controller.signal },
+			);
+		}
 
 		whenPageIntroDone().then(() => {
 			if (!section.isConnected) return;
@@ -124,7 +275,18 @@ const cvUrl = 'https://cv.vann.my.id';
 		});
 
 		cleanup = () => {
+			controller.abort();
 			media.revert();
+			transitioning = false;
+			transitionTimeline?.kill();
+			transitionOverlay?.remove();
+			transitionOverlay = null;
+			transitionTimeline = null;
+
+			if (originalImage) {
+				gsap.set(originalImage, { autoAlpha: 1 });
+				originalImage = null;
+			}
 		};
 	}
 

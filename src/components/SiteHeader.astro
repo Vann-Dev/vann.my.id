@@ -17,24 +17,26 @@ const { base = '' } = Astro.props;
 			Work<sup class="align-super text-[0.5em] leading-none tracking-normal">01</sup>
 			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
 		</a>
-		<a class="nav-link relative" href="/works">
-			Archive<sup class="align-super text-[0.5em] leading-none tracking-normal">02</sup>
-			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
-		</a>
 		<a class="nav-link relative" href={`${base}#experience`}>
-			Experience<sup class="align-super text-[0.5em] leading-none tracking-normal">03</sup>
+			Experience<sup class="align-super text-[0.5em] leading-none tracking-normal">02</sup>
 			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
 		</a>
 		<a class="nav-link relative" href={`${base}#approach`}>
-			About
+			About<sup class="align-super text-[0.5em] leading-none tracking-normal">03</sup>
 			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
 		</a>
 	</nav>
 
-	<a class="nav-link relative hidden justify-self-end whitespace-nowrap md:block" href={`${base}#contact`}>
-		Get in touch
-		<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
-	</a>
+	<div class="hidden justify-self-end gap-4 whitespace-nowrap md:flex md:gap-5">
+		<a class="nav-link relative" href={`${base}#cv`}>
+			CV<sup class="align-super text-[0.5em] leading-none tracking-normal">04</sup>
+			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+		</a>
+		<a class="nav-link relative" href={`${base}#connect`}>
+			Connect<sup class="align-super text-[0.5em] leading-none tracking-normal">05</sup>
+			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+		</a>
+	</div>
 
 	<button
 		class="menu-toggle flex size-11 items-center justify-start justify-self-end border-0 bg-transparent p-0 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"

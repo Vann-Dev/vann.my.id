@@ -36,6 +36,38 @@ const {
 			aria-hidden="true"
 			transition:persist="page-transition"
 		></div>
+		<div
+			id="external-transition"
+			class="pointer-events-none invisible fixed inset-0 z-[65] select-none bg-paper opacity-0"
+			aria-hidden="true"
+			transition:persist="external-transition"
+		>
+			<div class="shell flex min-h-svh flex-col items-center justify-center py-[clamp(1.5rem,4vw,3rem)] text-center">
+				<p class="m-0 text-[clamp(0.75rem,1.05vw,0.8125rem)] uppercase tracking-[0.08em] text-muted">
+					[ External link ]
+				</p>
+
+				<div class="mt-[clamp(1.2rem,3vw,2rem)] w-full max-w-[32ch]">
+					<p
+						class="m-0 text-[clamp(1.8rem,3.8vw,3.35rem)] font-medium leading-[1.02] tracking-[-0.035em] [text-wrap:balance]"
+						data-external-message
+					>
+						You're heading to an external link.
+					</p>
+					<p
+						class="mb-0 mt-[clamp(0.9rem,2vw,1.4rem)] break-all text-[clamp(0.8125rem,1.2vw,0.9375rem)] text-muted"
+						data-external-domain
+					></p>
+				</div>
+
+				<div class="mt-[clamp(1.6rem,4vw,2.8rem)] flex items-center justify-center gap-3 text-[clamp(0.9375rem,1.5vw,1.0625rem)] uppercase tracking-[0.08em] text-muted">
+					<p class="m-0" data-external-signoff>
+						See you soon.
+					</p>
+					<span aria-hidden="true">↗</span>
+				</div>
+			</div>
+		</div>
 		<div id="smooth-wrapper">
 			<div id="smooth-content">
 				<div id="page-content">
@@ -64,9 +96,15 @@ const {
 	const loaderCount = loader?.querySelector<HTMLElement>('.page-loader-count');
 	const loaderBar = loader?.querySelector<HTMLElement>('.page-loader-bar');
 	const transitionCurtain = document.querySelector<HTMLElement>('#page-transition');
+	const externalTransition = document.querySelector<HTMLElement>('#external-transition');
+	const externalMessage = document.querySelector<HTMLElement>('[data-external-message]');
+	const externalDomain = document.querySelector<HTMLElement>('[data-external-domain]');
+	const externalSignoff = document.querySelector<HTMLElement>('[data-external-signoff]');
 	let smoother: ScrollSmoother | null = null;
 	let introRunning = false;
 	let transitionPending = false;
+	let externalTransitioning = false;
+	let externalTimeline: gsap.core.Timeline | null = null;
 
 	function setupSmoother() {
 		if (reduceMotion || smoother) return;
@@ -92,6 +130,18 @@ const {
 		gsap.set(loader, { autoAlpha: 0, pointerEvents: 'none' });
 	}
 
+	function scrollToSection(target: HTMLElement, smooth: boolean) {
+		if (smoother) {
+			smoother.scrollTo(target, smooth, 'top top');
+			return;
+		}
+
+		target.scrollIntoView({
+			behavior: smooth && !reduceMotion ? 'smooth' : 'auto',
+			block: 'start',
+		});
+	}
+
 	function scrollToHash() {
 		const id = decodeURIComponent(window.location.hash.slice(1));
 		if (!id) return;
@@ -99,9 +149,189 @@ const {
 		const target = document.getElementById(id);
 		if (!target) return;
 
-		if (smoother) smoother.scrollTo(target, false, 'top top');
-		else target.scrollIntoView();
+		scrollToSection(target, true);
 	}
+
+	const splitExternalLetters = (element: HTMLElement | null) => {
+		if (!element) return [] as HTMLElement[];
+
+		const text = (element.dataset.externalText ?? element.textContent ?? '')
+			.trim()
+			.replace(/\s+/g, ' ');
+		element.dataset.externalText = text;
+		element.textContent = '';
+
+		const letters: HTMLElement[] = [];
+		const words = text.split(' ');
+
+		words.forEach((word, wordIndex) => {
+			if (wordIndex > 0) element.append(' ');
+
+			const wordElement = document.createElement('span');
+			wordElement.className = 'inline-block whitespace-nowrap';
+
+			for (const char of Array.from(word)) {
+				const letter = document.createElement('span');
+				letter.className = 'inline-block';
+				letter.textContent = char;
+				letter.dataset.externalChar = '';
+				wordElement.append(letter);
+				letters.push(letter);
+			}
+
+			element.append(wordElement);
+		});
+
+		return letters;
+	};
+
+	const resetExternalTransition = () => {
+		externalTimeline?.kill();
+		externalTimeline = null;
+		externalTransitioning = false;
+
+		if (externalTransition) {
+			gsap.set(externalTransition, {
+				autoAlpha: 0,
+				yPercent: 100,
+				pointerEvents: 'none',
+			});
+		}
+	};
+
+	const playExternalTransition = (url: URL) => {
+		if (!externalTransition || !externalMessage || !externalDomain || !externalSignoff) {
+			window.location.assign(url.href);
+			return;
+		}
+
+		externalTransitioning = true;
+		externalDomain.textContent = url.hostname;
+		externalDomain.dataset.externalText = url.hostname;
+
+		const letters = [
+			...splitExternalLetters(externalMessage),
+			...splitExternalLetters(externalDomain),
+			...splitExternalLetters(externalSignoff),
+		];
+
+		gsap.killTweensOf(externalTransition);
+		gsap.killTweensOf(letters);
+		gsap.set(letters, { autoAlpha: 0, y: 14 });
+
+		externalTimeline = gsap.timeline({
+			onComplete: () => {
+				window.location.assign(url.href);
+			},
+		});
+		externalTimeline
+			.set(externalTransition, { autoAlpha: 1, pointerEvents: 'auto' })
+			.fromTo(
+				externalTransition,
+				{ yPercent: 100 },
+				{ yPercent: 0, duration: 0.5, ease: 'power3.inOut' },
+			)
+			.to(
+				letters,
+				{
+					autoAlpha: 1,
+					y: 0,
+					duration: 0.3,
+					ease: 'power2.out',
+					stagger: 0.012,
+				},
+				'>',
+			)
+			.to({}, { duration: 0.8 });
+	};
+
+	resetExternalTransition();
+
+	document.addEventListener(
+		'click',
+		(event) => {
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			) {
+				return;
+			}
+
+			const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+			if (!anchor || anchor.hasAttribute('download')) return;
+			if (anchor.dataset.externalTransition === 'none') return;
+
+			const url = new URL(anchor.href, window.location.href);
+			if (
+				(url.protocol !== 'http:' && url.protocol !== 'https:') ||
+				url.origin === window.location.origin
+			) {
+				return;
+			}
+
+			if (externalTransitioning) {
+				event.preventDefault();
+				return;
+			}
+
+			if (reduceMotion) return;
+
+			event.preventDefault();
+			playExternalTransition(url);
+		},
+		true,
+	);
+
+	document.addEventListener(
+		'click',
+		(event) => {
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			) {
+				return;
+			}
+
+			const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+			if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+
+			const url = new URL(anchor.href, window.location.href);
+			if (
+				url.origin !== window.location.origin ||
+				url.pathname !== window.location.pathname ||
+				url.search !== window.location.search ||
+				!url.hash
+			) {
+				return;
+			}
+
+			const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+			if (!target) return;
+
+			event.preventDefault();
+
+			const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+			const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+			if (nextUrl !== currentUrl) {
+				window.history.pushState(null, '', nextUrl);
+			}
+
+			window.requestAnimationFrame(() => {
+				if (!target.isConnected) return;
+				scrollToSection(target, true);
+			});
+		},
+		true,
+	);
 
 	const pageContent = document.querySelector<HTMLElement>('#page-content');
 
@@ -263,6 +493,7 @@ const {
 
 	document.addEventListener('astro:before-swap', () => {
 		cleanupCursorText();
+		resetExternalTransition();
 		smoother?.kill();
 		smoother = null;
 		ScrollTrigger.getAll().forEach((trigger) => trigger.kill());

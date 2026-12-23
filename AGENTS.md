@@ -10,6 +10,10 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 Use `pnpm astro ...` if the global `astro` command is not on your PATH.
 
+## Git
+
+Always write commit messages using the Conventional Commits format (`type(scope): summary`), for example `feat(cv): add QR scanner transition` or `fix(nav): correct section links`.
+
 ## Editing Animation And Design
 
 When asked to edit or adjust an existing animation or design, change only the code needed for that request.
