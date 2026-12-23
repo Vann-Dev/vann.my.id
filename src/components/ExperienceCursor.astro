@@ -1,0 +1,161 @@
+---
+interface Props {
+	image: string;
+}
+
+const { image } = Astro.props;
+---
+
+<div slot="overlay" class="pointer-events-none fixed left-0 top-0 z-30" data-experience-follow aria-hidden="true">
+	<div
+		class="invisible overflow-hidden border border-rule bg-paper opacity-0 shadow-[0_24px_70px_rgba(16,16,16,0.18)]"
+		data-experience-follow-frame
+	>
+		<img
+			src={image}
+			alt=""
+			class="block aspect-[4/3] w-[clamp(13rem,20vw,19rem)] object-cover"
+			data-experience-follow-image
+		/>
+	</div>
+</div>
+
+<script>
+	import { gsap } from 'gsap';
+
+	let cleanup: (() => void) | null = null;
+
+	function initExperienceCursor() {
+		cleanup?.();
+		cleanup = null;
+
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const list = document.querySelector<HTMLElement>('[data-experience-project-list]');
+		const follow = document.querySelector<HTMLElement>('[data-experience-follow]');
+		const frame = document.querySelector<HTMLElement>('[data-experience-follow-frame]');
+		const followImage = document.querySelector<HTMLElement>('[data-experience-follow-image]');
+
+		if (!list || !follow || !frame || !followImage) return;
+
+		const controller = new AbortController();
+		const OFFSET_X = 26;
+		const OFFSET_Y = 24;
+		const toX = gsap.quickTo(follow, 'x', {
+			duration: reduceMotion ? 0 : 0.45,
+			ease: 'power3.out',
+		});
+		const toY = gsap.quickTo(follow, 'y', {
+			duration: reduceMotion ? 0 : 0.45,
+			ease: 'power3.out',
+		});
+		let visible = false;
+		let shownImage = '';
+
+		gsap.set(frame, { autoAlpha: 0 });
+		gsap.set(followImage, { scale: 0.92 });
+
+		const positionFor = (clientX: number, clientY: number) => {
+			const width = follow.offsetWidth || 280;
+			const height = follow.offsetHeight || 210;
+			const x =
+				clientX + OFFSET_X + width > window.innerWidth
+					? clientX - width - OFFSET_X
+					: clientX + OFFSET_X;
+			const y =
+				clientY + OFFSET_Y + height > window.innerHeight
+					? clientY - height - OFFSET_Y
+					: clientY + OFFSET_Y;
+
+			return {
+				x: Math.max(8, x),
+				y: Math.max(8, y),
+			};
+		};
+
+		const followPointer = (event: PointerEvent) => {
+			const position = positionFor(event.clientX, event.clientY);
+			toX(position.x);
+			toY(position.y);
+		};
+
+		const show = (event: PointerEvent) => {
+			const row = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-experience-project]');
+			const image = row?.dataset.projectImage;
+			if (!image) return;
+
+			if (image !== shownImage) {
+				shownImage = image;
+				followImage.setAttribute('src', image);
+			}
+
+			if (!visible) {
+				visible = true;
+				const position = positionFor(event.clientX, event.clientY);
+				gsap.set(follow, { x: position.x, y: position.y });
+				gsap.to(frame, {
+					autoAlpha: 1,
+					duration: reduceMotion ? 0 : 0.2,
+					ease: 'power2.out',
+					overwrite: true,
+				});
+				gsap.to(followImage, {
+					scale: 1,
+					duration: reduceMotion ? 0 : 0.35,
+					ease: 'power2.out',
+					overwrite: true,
+				});
+			}
+
+			followPointer(event);
+		};
+
+		const hide = () => {
+			if (!visible) return;
+			visible = false;
+			gsap.to(frame, {
+				autoAlpha: 0,
+				duration: reduceMotion ? 0 : 0.24,
+				ease: 'power2.out',
+				overwrite: true,
+			});
+			gsap.to(followImage, {
+				scale: 0.92,
+				duration: reduceMotion ? 0 : 0.24,
+				ease: 'power2.out',
+				overwrite: true,
+			});
+		};
+
+		list.addEventListener(
+			'pointermove',
+			(event) => {
+				if (event.pointerType === 'touch') {
+					hide();
+					return;
+				}
+
+				const row = (event.target as HTMLElement | null)?.closest('[data-experience-project]');
+				if (!row) {
+					hide();
+					return;
+				}
+
+				show(event);
+			},
+			{ signal: controller.signal },
+		);
+		list.addEventListener('pointerleave', hide, { signal: controller.signal });
+		window.addEventListener('scroll', hide, { passive: true, signal: controller.signal });
+		window.addEventListener('resize', hide, { passive: true, signal: controller.signal });
+
+		cleanup = () => {
+			controller.abort();
+			gsap.killTweensOf(follow);
+			gsap.killTweensOf(frame);
+			gsap.killTweensOf(followImage);
+		};
+	}
+
+	document.addEventListener('astro:page-load', initExperienceCursor);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

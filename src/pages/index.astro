@@ -6,6 +6,9 @@ import Hero from '../components/Hero.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WorkList from '../components/WorkList.astro';
 import WorkCursor from '../components/WorkCursor.astro';
+import WorkExperience from '../components/WorkExperience.astro';
+import CvSection from '../components/CvSection.astro';
+import ConnectSection from '../components/ConnectSection.astro';
 import { getFeaturedWorks } from '../lib/works';
 
 const featuredWorks = await getFeaturedWorks();
@@ -47,7 +50,7 @@ const approachStatement =
 		<section class="works shell mt-[clamp(3.5rem,9.6vw,8rem)]" id="work">
 			<div class="mb-[clamp(1.4rem,3vw,2.15rem)] flex items-baseline justify-between gap-6">
 				<h2 class="works-title m-0 text-[clamp(2rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.035em]">Selected works</h2>
-				<a class="action hidden items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)] min-[480px]:inline-flex" href="/works">
+				<a class="action inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)]" href="/works">
 					<span class="arrow block" aria-hidden="true">→</span>
 					See all works
 				</a>
@@ -55,6 +58,12 @@ const approachStatement =
 
 			<WorkList works={featuredWorks} />
 		</section>
+
+		<WorkExperience />
+
+		<CvSection />
+
+		<ConnectSection />
 
 		<SiteFooter />
 	</main>

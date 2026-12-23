@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Company logo placeholder">
+	<rect width="128" height="128" fill="#f4f4f4"/>
+	<path d="M64 28 100 64 64 100 28 64Z" fill="none" stroke="#101010" stroke-width="6"/>
+	<rect x="52" y="52" width="24" height="24" fill="#101010"/>
+</svg>

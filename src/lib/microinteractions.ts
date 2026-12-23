@@ -31,25 +31,53 @@ export function initMicrointeractions(reduceMotion: boolean) {
 		const media = figure.querySelector<HTMLElement>('img');
 		if (!media) return;
 
-		gsap.set(media, { scale: 1 });
+		gsap.set(media, { scale: 1, x: 0, y: 0 });
+		const toX = gsap.quickTo(media, 'x', {
+			duration: reduceMotion ? 0 : 0.5,
+			ease: 'power3.out',
+		});
+		const toY = gsap.quickTo(media, 'y', {
+			duration: reduceMotion ? 0 : 0.5,
+			ease: 'power3.out',
+		});
 
 		const enter = () =>
 			gsap.to(media, {
 				scale: 1.035,
 				duration: reduceMotion ? 0 : 0.7,
 				ease: 'power3.out',
-				overwrite: true,
+				overwrite: 'auto',
 			});
-		const leave = () =>
+
+		const leave = () => {
+			toX(0);
+			toY(0);
 			gsap.to(media, {
 				scale: 1,
 				duration: reduceMotion ? 0 : 0.55,
 				ease: 'power3.out',
-				overwrite: true,
+				overwrite: 'auto',
 			});
+		};
+
+		const follow = (event: PointerEvent) => {
+			if (reduceMotion || event.pointerType === 'touch') return;
+
+			const rect = figure.getBoundingClientRect();
+			if (rect.width === 0 || rect.height === 0) return;
+
+			const normalizedX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+			const normalizedY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+			const maxShiftX = Math.min(12, rect.width * 0.014);
+			const maxShiftY = Math.min(12, rect.height * 0.014);
+
+			toX(gsap.utils.clamp(-maxShiftX, maxShiftX, normalizedX * maxShiftX));
+			toY(gsap.utils.clamp(-maxShiftY, maxShiftY, normalizedY * maxShiftY));
+		};
 
 		figure.addEventListener('pointerenter', enter);
 		figure.addEventListener('pointerleave', leave);
+		figure.addEventListener('pointermove', follow, { passive: true });
 	});
 
 	document.querySelectorAll<HTMLElement>('[data-hover-scale]').forEach((element) => {

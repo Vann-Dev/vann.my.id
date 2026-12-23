@@ -1,0 +1,291 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import MobileMenu from '../../../components/MobileMenu.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import { experiences, type Experience, type ExperienceProject } from '../../../data/experience';
+
+export function getStaticPaths() {
+	return experiences.flatMap((experience) =>
+		experience.projects.map((project, index) => ({
+			params: {
+				id: experience.slug,
+				project: project.slug,
+			},
+			props: {
+				experience,
+				project,
+				projectIndex: index,
+				next: experience.projects[index + 1] ?? experience.projects[0] ?? null,
+			},
+		})),
+	);
+}
+
+interface Props {
+	experience: Experience;
+	project: ExperienceProject;
+	projectIndex: number;
+	next: ExperienceProject | null;
+}
+
+const { experience, project, projectIndex, next } = Astro.props;
+const projectNumber = String(projectIndex + 1).padStart(2, '0');
+const projectMeta = [
+	{ label: '[ Year ]', value: project.year },
+	{ label: '[ Role ]', value: project.role },
+	{ label: '[ Company ]', value: experience.company },
+	{ label: '[ Stack ]', value: project.stack.join(', ') },
+];
+
+const galleryFrameClass = (index: number) => {
+	if (project.gallery.length === 1) return 'md:col-span-12';
+	if (index === 0) return 'md:col-span-7';
+	if (index === 1) return 'md:col-span-5 md:mt-[clamp(3rem,7vw,6rem)]';
+	return 'md:col-span-6';
+};
+---
+
+<Layout
+	title={`${project.title} — ${experience.company} — Stevan Vincent`}
+	description={project.summary}
+>
+	<SiteHeader base="/" />
+
+	<main data-page="experience-project">
+		<article class="shell">
+			<div class="mt-[clamp(2rem,4.5vw,3.5rem)] flex items-baseline justify-between gap-4">
+				<a
+					class="action inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)]"
+					href={`/experience/${experience.slug}`}
+					data-action-direction="left"
+				>
+					<span class="arrow block" aria-hidden="true">←</span>
+					{experience.role}
+				</a>
+				<span class="tabular-nums text-[clamp(0.75rem,1.2vw,0.9375rem)] text-muted" data-project-intro>
+					[ {projectNumber} — {project.year} ]
+				</span>
+			</div>
+
+			<header class="mt-[clamp(2rem,5vw,4rem)] grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-[clamp(2rem,4vw,3rem)] md:grid-cols-[minmax(0,1.08fr)_minmax(15rem,0.62fr)] md:items-end">
+				<div>
+					<p class="m-0 text-[clamp(0.75rem,1.1vw,0.875rem)] uppercase tracking-[0.08em] text-muted" data-project-intro>
+						[ {experience.company} ]
+					</p>
+					<h1
+						class="mb-0 mt-[0.3em] text-[clamp(2.8rem,8.5vw,8rem)] font-medium leading-[0.9] tracking-[-0.045em]"
+						data-project-intro
+						data-project-title
+					>
+						{project.title}
+					</h1>
+					<p
+						class="mb-0 mt-[clamp(1.4rem,3vw,2.2rem)] max-w-[42ch] text-[clamp(1.125rem,2.1vw,1.65rem)] leading-[1.25] tracking-[-0.02em]"
+						data-project-intro
+					>
+						{project.summary}
+					</p>
+				</div>
+
+				<figure
+					class="m-0 overflow-hidden border border-rule bg-[#f4f4f4] aspect-[4/3] md:aspect-[4/5]"
+					data-project-intro
+					data-project-hero-media
+					data-media-hover
+				>
+					<img
+						src={project.image}
+						alt={`${project.title} preview`}
+						width="1200"
+						height="1500"
+						loading="eager"
+						decoding="async"
+						class="block size-full object-cover"
+					/>
+				</figure>
+			</header>
+
+			<dl class="mt-[clamp(2rem,5vw,3.5rem)] mb-0 grid grid-cols-2 gap-x-[clamp(1.25rem,3vw,2.5rem)] gap-y-5 border-y border-rule py-[clamp(1.2rem,2.4vw,1.75rem)] text-[clamp(0.8125rem,1.4vw,0.9375rem)] sm:grid-cols-4">
+				{projectMeta.map((item) => (
+					<div>
+						<dt class="m-0 text-muted">{item.label}</dt>
+						<dd class="m-0 mt-[0.45em]">{item.value}</dd>
+					</div>
+				))}
+			</dl>
+
+			<section
+				class="mt-[clamp(2.5rem,6vw,5rem)] grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-6 md:grid-cols-[minmax(0,0.3fr)_minmax(0,1fr)]"
+				data-project-section
+			>
+				<div>
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Overview ]</h2>
+					<p class="mb-0 mt-[0.8em] max-w-[24ch] text-[clamp(0.8125rem,1.35vw,0.9375rem)] leading-[1.4] text-muted">
+						{project.year} · {experience.role} at {experience.company}
+					</p>
+				</div>
+				<div class="max-w-[66ch] space-y-[1.1em]">
+					{project.description.map((paragraph, index) => (
+						<p
+							class={
+								index === 0
+									? 'm-0 text-[clamp(1.4rem,2.6vw,2.2rem)] leading-[1.2] tracking-[-0.025em]'
+									: 'm-0 text-[clamp(1rem,1.7vw,1.25rem)] leading-[1.45] text-muted'
+							}
+						>
+							{paragraph}
+						</p>
+					))}
+				</div>
+			</section>
+
+			{project.gallery.length > 0 && (
+				<section class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" data-project-section>
+					<div class="flex items-baseline justify-between gap-6">
+						<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Frames ]</h2>
+						<span class="tabular-nums text-[clamp(0.75rem,1.2vw,0.875rem)] text-muted">
+							{String(project.gallery.length).padStart(2, '0')}
+						</span>
+					</div>
+					<div class="mt-[clamp(1.2rem,2.4vw,1.75rem)] grid grid-cols-1 gap-x-[clamp(1rem,2.5vw,2rem)] gap-y-[clamp(1.2rem,3vw,2.5rem)] md:grid-cols-12">
+						{project.gallery.map((src, index) => (
+							<figure
+								class={`m-0 overflow-hidden border border-rule bg-[#f4f4f4] ${galleryFrameClass(index)}`}
+								data-media-hover
+							>
+								<img
+									src={src}
+									alt={`${project.title} detail ${index + 1}`}
+									width="1400"
+									height="1000"
+									loading="lazy"
+									decoding="async"
+									class="block h-auto w-full object-cover"
+								/>
+							</figure>
+						))}
+					</div>
+				</section>
+			)}
+
+			{project.links.length > 0 && (
+				<section class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" data-project-section>
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Links ]</h2>
+					<ul class="m-0 mt-[clamp(0.75rem,1.6vw,1.2rem)] list-none p-0">
+						{project.links.map((link) => (
+							<li class="border-b border-rule">
+								<a
+									class="action flex items-baseline justify-between gap-6 py-[clamp(0.75rem,1.6vw,1.1rem)] text-[clamp(1rem,1.7vw,1.25rem)]"
+									href={link.href}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<span>{link.label}</span>
+									<span class="arrow block" aria-hidden="true">↗</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			{next && next.slug !== project.slug && (
+				<nav class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next project">
+					<a
+						class="action grid grid-cols-[1fr_auto] items-center gap-x-[clamp(1rem,3vw,2rem)] sm:grid-cols-[auto_1fr_auto]"
+						href={`/experience/${experience.slug}/${next.slug}`}
+					>
+						<figure class="m-0 hidden w-[clamp(6rem,12vw,10rem)] overflow-hidden border border-rule bg-[#f4f4f4] sm:block" data-media-hover>
+							<img
+								src={next.image}
+								alt=""
+								width="800"
+								height="600"
+								loading="lazy"
+								decoding="async"
+								class="block aspect-[4/3] w-full object-cover"
+							/>
+						</figure>
+						<span class="min-w-0">
+							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next project ]</span>
+							<span class="mt-[0.35em] block text-[clamp(1.75rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em]">{next.title}</span>
+							<span class="mt-[0.35em] block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">
+								{next.year} · {next.role}
+							</span>
+						</span>
+						<span class="arrow block text-[clamp(1rem,1.6vw,1.35rem)]" aria-hidden="true">→</span>
+					</a>
+				</nav>
+			)}
+		</article>
+
+		<SiteFooter />
+	</main>
+</Layout>
+
+<MobileMenu slot="overlay" base="/" />
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../../../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	let cleanup: (() => void) | null = null;
+
+	function initExperienceProject() {
+		cleanup?.();
+		cleanup = null;
+
+		const main = document.querySelector<HTMLElement>('main[data-page="experience-project"]');
+		if (!main) return;
+
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected) return;
+
+			if (reduceMotion) {
+				gsap.set(main.querySelectorAll('[data-project-intro], [data-project-section]'), {
+					autoAlpha: 1,
+					clearProps: 'transform',
+				});
+				return;
+			}
+
+			media.add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.from(main.querySelectorAll('[data-project-intro]'), {
+					y: 20,
+					autoAlpha: 0,
+					duration: 0.75,
+					ease: 'power3.out',
+					stagger: 0.07,
+				});
+
+				for (const section of main.querySelectorAll<HTMLElement>('[data-project-section]')) {
+					gsap.from(section, {
+						y: 28,
+						autoAlpha: 0,
+						duration: 0.8,
+						ease: 'power3.out',
+						scrollTrigger: {
+							trigger: section,
+							start: 'top 88%',
+							once: true,
+						},
+					});
+				}
+			});
+		});
+
+		cleanup = () => {
+			media.revert();
+		};
+	}
+
+	document.addEventListener('astro:page-load', initExperienceProject);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

@@ -1,0 +1,220 @@
+---
+import { socialLinks } from '../data/socials';
+---
+
+<section class="shell relative z-10 mt-[clamp(5rem,12vw,10rem)] bg-paper" id="connect" data-connect>
+	<div class="grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-[clamp(2rem,4vw,3rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+		<div>
+			<p class="m-0 text-[clamp(0.75rem,1.05vw,0.8125rem)] uppercase tracking-[0.08em] text-muted" data-connect-intro>
+				[ Connect ]
+			</p>
+			<h2
+				class="mb-0 mt-[clamp(0.9rem,2vw,1.4rem)] max-w-[8ch] text-[clamp(2.5rem,5.6vw,5rem)] font-medium leading-[0.96] tracking-[-0.04em]"
+				data-connect-intro
+			>
+				Connect with me
+			</h2>
+			<p
+				class="mb-0 mt-[clamp(1.2rem,2.5vw,1.8rem)] max-w-[30ch] text-[clamp(0.9375rem,1.45vw,1.0625rem)] leading-[1.45] text-muted"
+				data-connect-intro
+			>
+				Find me around the internet, or send a note if you want to build something together.
+			</p>
+		</div>
+
+		<ul class="m-0 list-none p-0" data-connect-list>
+			{socialLinks.map((link) => (
+				<li class="relative border-b border-rule" data-connect-row>
+					<div
+						class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+						aria-hidden="true"
+						data-connect-fill
+					>
+					</div>
+					<div class="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[clamp(1rem,3vw,2rem)] py-[clamp(1.1rem,2.2vw,1.65rem)]">
+						<div class="min-w-0" data-connect-copy>
+							<span class="block text-[clamp(1.35rem,2.6vw,2rem)] font-medium leading-none tracking-[-0.025em]">
+								{link.label}
+							</span>
+							<span class="mt-[0.5em] block truncate text-[clamp(0.8125rem,1.3vw,0.9375rem)] text-muted">
+								{link.handle}
+							</span>
+						</div>
+						<span
+							class="flex size-[clamp(2.25rem,3.5vw,3rem)] items-center justify-center overflow-hidden rounded-full border border-rule text-[clamp(0.9rem,1.4vw,1.1rem)]"
+							aria-hidden="true"
+							data-connect-arrow-circle
+						>
+							<span class="block leading-none" data-connect-arrow>↗</span>
+						</span>
+					</div>
+					<a
+						class="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+						href={link.href}
+						target={link.href.startsWith('http') ? '_blank' : undefined}
+						rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+						aria-label={`${link.label}: ${link.handle}`}
+					>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	let cleanup: (() => void) | null = null;
+
+	function initConnectSection() {
+		cleanup?.();
+		cleanup = null;
+
+		const section = document.querySelector<HTMLElement>('[data-connect]');
+		if (!section) return;
+
+		const controller = new AbortController();
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-connect-row]'));
+
+		whenPageIntroDone().then(() => {
+			if (!section.isConnected) return;
+
+			if (reduceMotion) {
+				gsap.set(section.querySelectorAll('[data-connect-intro], [data-connect-row]'), {
+					autoAlpha: 1,
+					clearProps: 'transform',
+				});
+			} else {
+				media.add('(prefers-reduced-motion: no-preference)', () => {
+					const intro = Array.from(
+						section.querySelectorAll<HTMLElement>('[data-connect-intro]'),
+					);
+					const list = section.querySelector<HTMLElement>('[data-connect-list]');
+
+					gsap.from(intro, {
+						y: 18,
+						autoAlpha: 0,
+						duration: 0.72,
+						ease: 'power3.out',
+						stagger: 0.07,
+						scrollTrigger: {
+							trigger: section,
+							start: 'top 82%',
+							once: true,
+						},
+					});
+
+					if (list && rows.length > 0) {
+						gsap.from(rows, {
+							y: 26,
+							autoAlpha: 0,
+							duration: 0.75,
+							ease: 'power3.out',
+							stagger: 0.08,
+							scrollTrigger: {
+								trigger: list,
+								start: 'top 85%',
+								once: true,
+							},
+						});
+					}
+				});
+			}
+
+			for (const row of rows) {
+				const fill = row.querySelector<HTMLElement>('[data-connect-fill]');
+				const copy = row.querySelector<HTMLElement>('[data-connect-copy]');
+				const arrow = row.querySelector<HTMLElement>('[data-connect-arrow]');
+				const arrowCircle = row.querySelector<HTMLElement>('[data-connect-arrow-circle]');
+
+				if (!fill || !copy || !arrow || !arrowCircle) continue;
+
+				gsap.set(fill, { scaleY: 0 });
+				let arrowLoop: gsap.core.Tween | null = null;
+
+				const applyHover = (active: boolean) => {
+					const duration = reduceMotion ? 0 : active ? 0.4 : 0.32;
+					const ease = active ? 'power3.out' : 'power2.out';
+
+					gsap.to(fill, {
+						opacity: active ? 1 : 0,
+						scaleY: active ? 1 : 0,
+						duration,
+						ease,
+						overwrite: true,
+					});
+					gsap.to(copy, {
+						x: active ? 6 : 0,
+						duration,
+						ease,
+						overwrite: true,
+					});
+
+					arrowLoop?.kill();
+					arrowLoop = null;
+
+					if (reduceMotion) {
+						gsap.set(arrow, { x: 0, y: 0, scale: 1 });
+						return;
+					}
+
+					if (active) {
+						const travel = Math.max(22, arrowCircle.offsetWidth * 0.82);
+
+						gsap.to(arrow, {
+							scale: 1.05,
+							duration: 0.3,
+							ease: 'power2.out',
+							overwrite: true,
+						});
+						gsap.set(arrow, { x: 0, y: 0 });
+						arrowLoop = gsap.to(arrow, {
+							keyframes: [
+								{ x: travel, y: -travel, duration: 0.48, ease: 'power2.in' },
+								{ x: -travel, y: travel, duration: 0.001 },
+								{ x: 0, y: 0, duration: 0.48, ease: 'power2.out' },
+							],
+							repeat: -1,
+							repeatDelay: 0.12,
+						});
+						return;
+					}
+
+					gsap.to(arrow, {
+						x: 0,
+						y: 0,
+						scale: 1,
+						duration: 0.32,
+						ease: 'power2.out',
+						overwrite: true,
+					});
+				};
+
+				row.addEventListener('pointerenter', () => applyHover(true), { signal: controller.signal });
+				row.addEventListener('pointerleave', () => applyHover(false), { signal: controller.signal });
+				row.addEventListener('focusin', () => applyHover(true), { signal: controller.signal });
+				row.addEventListener('focusout', () => applyHover(false), { signal: controller.signal });
+			}
+		});
+
+		cleanup = () => {
+			controller.abort();
+			media.revert();
+			gsap.killTweensOf(
+				section.querySelectorAll(
+					'[data-connect-fill], [data-connect-copy], [data-connect-arrow]',
+				),
+			);
+		};
+	}
+
+	document.addEventListener('astro:page-load', initConnectSection);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

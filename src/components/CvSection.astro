@@ -1,0 +1,133 @@
+---
+const cvUrl = 'https://cv.vann.my.id';
+---
+
+<section class="shell relative z-10 mt-[clamp(5rem,12vw,10rem)] bg-paper" id="cv" data-cv>
+	<div class="grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-[clamp(2rem,4vw,3rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)] md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+		<div>
+			<p class="m-0 text-[clamp(0.75rem,1.05vw,0.8125rem)] uppercase tracking-[0.08em] text-muted" data-cv-intro>
+				[ CV ]
+			</p>
+			<h2
+				class="mb-0 mt-[clamp(0.9rem,2vw,1.4rem)] max-w-[10ch] text-[clamp(2.5rem,5.6vw,5rem)] font-medium leading-[0.96] tracking-[-0.04em]"
+				data-cv-intro
+			>
+				Curriculum vitae
+			</h2>
+			<p
+				class="mb-0 mt-[clamp(1.2rem,2.5vw,1.8rem)] max-w-[34ch] text-[clamp(0.9375rem,1.45vw,1.0625rem)] leading-[1.45] text-muted"
+				data-cv-intro
+			>
+				Scan the code with your phone to open the live CV, or use the direct link below.
+			</p>
+			<a
+				class="action mt-[clamp(1.4rem,3vw,2.2rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.9375rem,1.55vw,1.0625rem)]"
+				href={cvUrl}
+				target="_blank"
+				rel="noreferrer"
+				data-cv-intro
+			>
+				<span class="arrow block" aria-hidden="true">↗</span>
+				Open CV
+			</a>
+		</div>
+
+		<figure
+			class="m-0 w-fit justify-self-start border border-rule bg-paper p-[clamp(0.75rem,1.5vw,1.25rem)] shadow-[0_24px_70px_rgba(16,16,16,0.12)] md:justify-self-end"
+			data-cv-card
+		>
+			<figcaption class="mb-[clamp(0.65rem,1.2vw,0.9rem)] flex items-baseline justify-between gap-6 text-[clamp(0.6875rem,0.95vw,0.75rem)] uppercase tracking-[0.08em] text-muted">
+				<span>[ Scan ]</span>
+				<span>CV</span>
+			</figcaption>
+			<a
+				class="block w-fit focus-visible:outline-2 focus-visible:outline-offset-4"
+				href={cvUrl}
+				target="_blank"
+				rel="noreferrer"
+				aria-label="Open CV at cv.vann.my.id"
+			>
+				<img
+					src="/images/cv-qr-code.png"
+					alt="QR code to open Stevan Vincent's CV at cv.vann.my.id"
+					width="704"
+					height="704"
+					loading="lazy"
+					decoding="async"
+					class="block h-auto w-[clamp(11rem,17vw,15rem)]"
+				/>
+			</a>
+			<p class="mb-0 mt-[clamp(0.7rem,1.3vw,1rem)] text-[clamp(0.75rem,1.1vw,0.875rem)] tabular-nums text-muted">
+				cv.vann.my.id
+			</p>
+		</figure>
+	</div>
+</section>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	let cleanup: (() => void) | null = null;
+
+	function initCvSection() {
+		cleanup?.();
+		cleanup = null;
+
+		const section = document.querySelector<HTMLElement>('[data-cv]');
+		if (!section) return;
+
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		whenPageIntroDone().then(() => {
+			if (!section.isConnected) return;
+
+			if (reduceMotion) {
+				gsap.set(section.querySelectorAll('[data-cv-intro], [data-cv-card]'), {
+					autoAlpha: 1,
+					clearProps: 'transform',
+				});
+				return;
+			}
+
+			media.add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.from(section.querySelectorAll('[data-cv-intro]'), {
+					y: 18,
+					autoAlpha: 0,
+					duration: 0.72,
+					ease: 'power3.out',
+					stagger: 0.07,
+					scrollTrigger: {
+						trigger: section,
+						start: 'top 82%',
+						once: true,
+					},
+				});
+
+				gsap.from(section.querySelector('[data-cv-card]'), {
+					y: 28,
+					rotation: -2,
+					autoAlpha: 0,
+					duration: 0.85,
+					ease: 'power3.out',
+					scrollTrigger: {
+						trigger: section,
+						start: 'top 85%',
+						once: true,
+					},
+				});
+			});
+		});
+
+		cleanup = () => {
+			media.revert();
+		};
+	}
+
+	document.addEventListener('astro:page-load', initCvSection);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

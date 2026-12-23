@@ -1,0 +1,368 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MobileMenu from '../../components/MobileMenu.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import ExperienceCursor from '../../components/ExperienceCursor.astro';
+import { experiences, type Experience } from '../../data/experience';
+
+export function getStaticPaths() {
+	return experiences.map((experience, index) => ({
+		params: { id: experience.slug },
+		props: {
+			experience,
+			next: experiences[index + 1] ?? experiences[0] ?? null,
+		},
+	}));
+}
+
+interface Props {
+	experience: Experience;
+	next: Experience | null;
+}
+
+const { experience, next } = Astro.props;
+const { role, company, logo, period, location, summary, tags, description, projects, links } = experience;
+const hasLinks = links.length > 0;
+---
+
+<Layout
+	title={`${role} at ${company} — Experience — Stevan Vincent`}
+	description={summary}
+>
+	<SiteHeader base="/" />
+
+	<main data-page="experience-detail">
+		<article class="shell">
+			<a
+				class="action mt-[clamp(2rem,4.5vw,3.5rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)]"
+				href="/#experience"
+				data-action-direction="left"
+			>
+				<span class="arrow block" aria-hidden="true">←</span>
+				All experience
+			</a>
+
+			<header class="mt-[clamp(2rem,5vw,4rem)]">
+				<p
+					class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[clamp(0.8125rem,1.2vw,1rem)] text-muted"
+					data-experience-detail-intro
+				>
+					<span class="tabular-nums">{period}</span>
+					<span aria-hidden="true">·</span>
+					<span>{location}</span>
+				</p>
+				<h1
+					class="mb-0 mt-[0.4em] text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.95] tracking-[-0.04em]"
+					data-experience-detail-intro
+					data-experience-detail-title
+				>
+					{role}
+				</h1>
+				<p class="mb-0 mt-[0.55em] flex items-center gap-3 text-[clamp(1.125rem,2vw,1.5rem)] leading-[1.2] text-muted" data-experience-detail-intro>
+					<span class="block size-[clamp(1.75rem,3vw,2.25rem)] shrink-0 overflow-hidden border border-rule bg-[#f4f4f4]">
+						<img
+							src={logo}
+							alt=""
+							width="128"
+							height="128"
+							loading="lazy"
+							decoding="async"
+							class="block size-full object-contain"
+						/>
+					</span>
+					{company}
+				</p>
+				<p
+					class="mb-0 mt-[clamp(1.4rem,3vw,2.2rem)] max-w-[46ch] text-[clamp(1.125rem,2.1vw,1.65rem)] leading-[1.25] tracking-[-0.02em]"
+					data-experience-detail-intro
+				>
+					{summary}
+				</p>
+			</header>
+
+			<dl class="mt-[clamp(2rem,5vw,3.5rem)] mb-0 grid grid-cols-1 gap-y-4 border-t border-rule pt-[clamp(1.2rem,2.4vw,1.75rem)] text-[clamp(0.8125rem,1.4vw,0.9375rem)] sm:grid-cols-3 sm:gap-x-[clamp(1.5rem,3vw,3rem)]">
+				<div>
+					<dt class="m-0 text-muted">[ Company ]</dt>
+					<dd class="m-0 mt-[0.45em]">{company}</dd>
+				</div>
+				<div>
+					<dt class="m-0 text-muted">[ Period ]</dt>
+					<dd class="m-0 mt-[0.45em] tabular-nums">{period}</dd>
+				</div>
+				<div>
+					<dt class="m-0 text-muted">[ Focus ]</dt>
+					<dd class="m-0 mt-[0.45em]">{tags.join(', ')}</dd>
+				</div>
+			</dl>
+
+			<section
+				class="mt-[clamp(2.5rem,6vw,5rem)] grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-5 border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)] md:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)]"
+				data-experience-detail-section
+			>
+				<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Overview ]</h2>
+				<div class="max-w-[62ch] space-y-[1em] text-[clamp(1rem,1.7vw,1.25rem)] leading-[1.45]">
+					{description.map((paragraph) => <p class="m-0">{paragraph}</p>)}
+				</div>
+			</section>
+
+			{projects.length > 0 && (
+				<section
+					class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]"
+					data-experience-detail-section
+				>
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Selected work ]</h2>
+					<ol class="m-0 mt-[clamp(1.2rem,2.4vw,1.75rem)] list-none border-t border-rule p-0" data-experience-project-list>
+						{projects.map((project, index) => (
+							<li
+								class="relative border-b border-rule"
+								data-experience-project
+								data-project-image={project.image}
+							>
+								<div
+									class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+									aria-hidden="true"
+									data-experience-project-fill
+								>
+								</div>
+								<div class="relative grid grid-cols-[clamp(2rem,4vw,3rem)_minmax(0,1fr)_auto] items-start gap-x-[clamp(1rem,2.5vw,2rem)] py-[clamp(1.1rem,2.2vw,1.65rem)]">
+									<span class="tabular-nums text-[clamp(0.75rem,1.1vw,0.875rem)] text-muted">
+										{String(index + 1).padStart(2, '0')}
+									</span>
+									<div class="min-w-0">
+										<div class="flex items-baseline justify-between gap-4">
+											<h3
+												class="m-0 text-[clamp(1.3rem,2.5vw,1.9rem)] font-medium leading-[1.05] tracking-[-0.025em]"
+												data-experience-project-title
+											>
+												{project.title}
+											</h3>
+											<span class="hidden shrink-0 tabular-nums text-[clamp(0.75rem,1.1vw,0.875rem)] text-muted sm:block">
+												{project.year}
+											</span>
+										</div>
+										<p class="mb-0 mt-[0.55em] max-w-[55ch] text-[clamp(0.9rem,1.45vw,1.05rem)] leading-[1.4] text-muted" data-experience-project-summary>
+											{project.summary}
+										</p>
+									</div>
+									<span
+										class="flex size-[clamp(2rem,3.2vw,2.75rem)] items-center justify-center overflow-hidden rounded-full border border-rule text-[clamp(0.9rem,1.4vw,1.1rem)]"
+										aria-hidden="true"
+										data-experience-project-arrow-circle
+									>
+										<span class="block leading-none" data-experience-project-arrow>↗</span>
+									</span>
+								</div>
+								<a
+									class="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+									href={`/experience/${experience.slug}/${project.slug}`}
+									aria-label={`View project: ${project.title}`}
+								>
+								</a>
+							</li>
+						))}
+					</ol>
+				</section>
+			)}
+
+			{hasLinks && (
+				<section
+					class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]"
+					data-experience-detail-section
+				>
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Links ]</h2>
+					<ul class="m-0 mt-[clamp(0.75rem,1.6vw,1.2rem)] list-none p-0">
+						{links.map((link) => (
+							<li class="border-b border-rule">
+								<a
+									class="action flex items-baseline justify-between gap-6 py-[clamp(0.75rem,1.6vw,1.1rem)] text-[clamp(1rem,1.7vw,1.25rem)]"
+									href={link.href}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<span>{link.label}</span>
+									<span class="arrow block" aria-hidden="true">↗</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			{next && next.slug !== experience.slug && (
+				<nav class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next experience">
+					<a class="action grid grid-cols-[1fr_auto] items-baseline gap-6" href={`/experience/${next.slug}`}>
+						<span>
+							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next experience ]</span>
+							<span class="mt-[0.35em] block text-[clamp(1.75rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em]">{next.role}</span>
+							<span class="mt-[0.3em] block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">{next.company}</span>
+						</span>
+						<span class="arrow block text-[clamp(1rem,1.6vw,1.35rem)]" aria-hidden="true">→</span>
+					</a>
+				</nav>
+			)}
+		</article>
+
+		<SiteFooter />
+	</main>
+</Layout>
+
+<MobileMenu slot="overlay" base="/" />
+<ExperienceCursor slot="overlay" image={projects[0]?.image ?? '/images/exam.webp'} />
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	let cleanup: (() => void) | null = null;
+
+	function initExperienceDetail() {
+		cleanup?.();
+		cleanup = null;
+
+		const main = document.querySelector<HTMLElement>('main[data-page="experience-detail"]');
+		if (!main) return;
+
+		const controller = new AbortController();
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected) return;
+
+			if (reduceMotion) {
+				gsap.set(main.querySelectorAll('[data-experience-detail-intro], [data-experience-detail-section]'), {
+					autoAlpha: 1,
+					clearProps: 'transform',
+				});
+			} else {
+				media.add('(prefers-reduced-motion: no-preference)', () => {
+					gsap.from(main.querySelectorAll('[data-experience-detail-intro]'), {
+						y: 18,
+						autoAlpha: 0,
+						duration: 0.72,
+						ease: 'power3.out',
+						stagger: 0.07,
+					});
+
+					for (const section of main.querySelectorAll<HTMLElement>(
+						'[data-experience-detail-section]',
+					)) {
+						gsap.from(section, {
+							y: 24,
+							autoAlpha: 0,
+							duration: 0.75,
+							ease: 'power3.out',
+							scrollTrigger: {
+								trigger: section,
+								start: 'top 88%',
+								once: true,
+							},
+						});
+					}
+				});
+			}
+
+			const projectList = main.querySelector<HTMLElement>('[data-experience-project-list]');
+
+			if (projectList) {
+				const projects = Array.from(
+					projectList.querySelectorAll<HTMLElement>('[data-experience-project]'),
+				);
+
+				for (const project of projects) {
+					const fill = project.querySelector<HTMLElement>('[data-experience-project-fill]');
+					const title = project.querySelector<HTMLElement>('[data-experience-project-title]');
+					const summary = project.querySelector<HTMLElement>('[data-experience-project-summary]');
+					const arrow = project.querySelector<HTMLElement>('[data-experience-project-arrow]');
+					const arrowCircle = project.querySelector<HTMLElement>(
+						'[data-experience-project-arrow-circle]',
+					);
+					if (!fill || !title || !summary || !arrow || !arrowCircle) continue;
+
+					gsap.set(fill, { scaleY: 0 });
+					let arrowLoop: gsap.core.Tween | null = null;
+
+					const applyHover = (active: boolean) => {
+						const duration = reduceMotion ? 0 : active ? 0.4 : 0.32;
+						const ease = active ? 'power3.out' : 'power2.out';
+
+						gsap.to(fill, {
+							opacity: active ? 1 : 0,
+							scaleY: active ? 1 : 0,
+							duration,
+							ease,
+							overwrite: true,
+						});
+						gsap.to([title, summary], {
+							x: active ? 6 : 0,
+							duration,
+							ease,
+							overwrite: true,
+						});
+
+						arrowLoop?.kill();
+						arrowLoop = null;
+
+						if (reduceMotion) {
+							gsap.set(arrow, { x: 0, y: 0, scale: 1 });
+							return;
+						}
+
+						if (active) {
+							const travel = Math.max(22, arrowCircle.offsetWidth * 0.82);
+
+							gsap.to(arrow, {
+								scale: 1.05,
+								duration: 0.3,
+								ease: 'power2.out',
+								overwrite: true,
+							});
+							gsap.set(arrow, { x: 0, y: 0 });
+							arrowLoop = gsap.to(arrow, {
+								keyframes: [
+									{ x: travel, y: -travel, duration: 0.48, ease: 'power2.in' },
+									{ x: -travel, y: travel, duration: 0.001 },
+									{ x: 0, y: 0, duration: 0.48, ease: 'power2.out' },
+								],
+								repeat: -1,
+								repeatDelay: 0.12,
+							});
+							return;
+						}
+
+						gsap.to(arrow, {
+							x: 0,
+							y: 0,
+							scale: 1,
+							duration: 0.32,
+							ease: 'power2.out',
+							overwrite: true,
+						});
+					};
+
+					project.addEventListener('pointerenter', () => applyHover(true), { signal: controller.signal });
+					project.addEventListener('pointerleave', () => applyHover(false), { signal: controller.signal });
+					project.addEventListener('focusin', () => applyHover(true), { signal: controller.signal });
+					project.addEventListener('focusout', () => applyHover(false), { signal: controller.signal });
+				}
+			}
+		});
+
+		cleanup = () => {
+			controller.abort();
+			media.revert();
+			gsap.killTweensOf(
+				main.querySelectorAll(
+					'[data-experience-project-fill], [data-experience-project-title], [data-experience-project-summary], [data-experience-project-arrow]',
+				),
+			);
+		};
+	}
+
+	document.addEventListener('astro:page-load', initExperienceDetail);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>
