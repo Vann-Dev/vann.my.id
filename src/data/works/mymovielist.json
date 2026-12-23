@@ -1,0 +1,16 @@
+{
+	"title": "MyMovieList",
+	"year": "2020",
+	"image": "/images/exam.webp",
+	"featured": true,
+	"order": 1,
+	"summary": "A personal movie library for saving films and deciding what to watch next.",
+	"role": "Design and front-end development",
+	"stack": ["Astro", "TypeScript", "GSAP"],
+	"description": [
+		"MyMovieList keeps a personal watchlist in one calm place. Films sit in short, scannable rows so it is easy to pick something for the evening without digging through tabs.",
+		"The interface relies on generous spacing, restrained type, and small motion cues on hover. Rows stay readable on small screens and scale up to a wide desktop layout."
+	],
+	"gallery": [],
+	"links": []
+}

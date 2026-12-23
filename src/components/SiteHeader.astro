@@ -1,0 +1,93 @@
+---
+interface Props {
+	base?: string;
+}
+
+const { base = '' } = Astro.props;
+---
+
+<header class="shell grid grid-cols-[1fr_auto] items-center gap-y-4 pt-4 text-[0.8125rem] md:grid-cols-[1fr_auto_1fr] md:gap-y-0 md:pt-5 md:text-[0.9375rem]">
+	<a class="wordmark relative justify-self-start" href="/" aria-label="Stevan Vincent, home">
+		©StevanVincent
+		<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+	</a>
+
+	<nav class="hidden gap-4 md:flex md:gap-5" aria-label="Primary">
+		<a class="nav-link relative" href={`${base}#work`}>
+			Work<sup class="align-super text-[0.5em] leading-none tracking-normal">01</sup>
+			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+		</a>
+		<a class="nav-link relative" href="/works">
+			Archive<sup class="align-super text-[0.5em] leading-none tracking-normal">02</sup>
+			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+		</a>
+		<a class="nav-link relative" href={`${base}#approach`}>
+			About
+			<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+		</a>
+	</nav>
+
+	<a class="nav-link relative hidden justify-self-end whitespace-nowrap md:block" href={`${base}#contact`}>
+		Get in touch
+		<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
+	</a>
+
+	<button
+		class="menu-toggle flex size-11 items-center justify-start justify-self-end border-0 bg-transparent p-0 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"
+		type="button"
+		aria-label="Open menu"
+		aria-controls="mobile-menu"
+		aria-expanded="false"
+	>
+		<span class="flex flex-col items-start gap-[0.34rem]" aria-hidden="true">
+			<span class="block h-[1.5px] w-[1.3rem] bg-current"></span>
+			<span class="menu-line-mid block h-[1.5px] w-[0.9rem] bg-current"></span>
+			<span class="block h-[1.5px] w-[1.3rem] bg-current"></span>
+		</span>
+	</button>
+</header>
+
+<script>
+	import { gsap } from 'gsap';
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+	const burgerMiddle = toggle?.querySelector<HTMLElement>('.menu-line-mid');
+
+	const hoverLink = (link: HTMLElement) => {
+		const line = link.querySelector<HTMLElement>('.link-line');
+		if (!line) return;
+
+		gsap.set(line, { scaleX: 0, transformOrigin: 'left center' });
+
+		const enter = () =>
+			gsap.to(line, { scaleX: 1, duration: reduceMotion ? 0 : 0.35, ease: 'power2.out', overwrite: true });
+		const leave = () =>
+			gsap.to(line, { scaleX: 0, duration: reduceMotion ? 0 : 0.28, ease: 'power2.out', overwrite: true });
+
+		link.addEventListener('pointerenter', enter);
+		link.addEventListener('pointerleave', leave);
+		link.addEventListener('focusin', enter);
+		link.addEventListener('focusout', leave);
+	};
+
+	document.querySelectorAll<HTMLElement>('.wordmark, .nav-link').forEach(hoverLink);
+
+	if (toggle && burgerMiddle) {
+		gsap.set(burgerMiddle, { x: '0.4rem' });
+
+		const burgerIn = () =>
+			gsap.to(burgerMiddle, { x: 0, duration: reduceMotion ? 0 : 0.3, ease: 'power2.out' });
+		const burgerOut = () =>
+			gsap.to(burgerMiddle, { x: '0.4rem', duration: reduceMotion ? 0 : 0.3, ease: 'power2.out' });
+
+		toggle.addEventListener('pointerenter', burgerIn);
+		toggle.addEventListener('pointerleave', burgerOut);
+		toggle.addEventListener('focusin', burgerIn);
+		toggle.addEventListener('focusout', burgerOut);
+
+		toggle.addEventListener('click', () => {
+			document.dispatchEvent(new CustomEvent('mobile-menu:toggle'));
+		});
+	}
+</script>

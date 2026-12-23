@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WorkList from '../components/WorkList.astro';
+import WorkCursor from '../components/WorkCursor.astro';
+import { getWorks } from '../lib/works';
+
+const works = await getWorks();
+---
+
+<Layout
+	title="Works — Stevan Vincent"
+	description="Projects by Stevan Vincent, full-stack developer and AI engineer based in BSD, Tangerang Selatan."
+>
+	<SiteHeader base="/" />
+
+	<main>
+		<section class="works shell mt-[clamp(3.5rem,9.6vw,8rem)]" id="work">
+			<div class="mb-[clamp(1.4rem,3vw,2.15rem)] flex items-baseline justify-between gap-6">
+				<h2 class="works-title m-0 text-[clamp(2rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.035em]">All works</h2>
+				<a
+					class="action hidden items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)] min-[480px]:inline-flex"
+					href="/"
+					data-action-direction="left"
+				>
+					<span class="arrow block" aria-hidden="true">←</span>
+					Back home
+				</a>
+			</div>
+
+			<WorkList works={works} />
+		</section>
+
+		<SiteFooter />
+	</main>
+</Layout>
+
+<MobileMenu slot="overlay" base="/" />
+<WorkCursor slot="overlay" image={works[0]?.data.image ?? '/images/exam.webp'} />
+
+<script>
+	import { gsap } from 'gsap';
+	import { initActionHover } from '../lib/actionHover';
+	import { whenPageIntroDone } from '../lib/pageIntro';
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	initActionHover(reduceMotion);
+
+	whenPageIntroDone().then(() => {
+		if (reduceMotion) return;
+
+		gsap.from('.works-title, .action', {
+			y: 14,
+			autoAlpha: 0,
+			duration: 0.65,
+			ease: 'power2.out',
+			stagger: 0.06,
+		});
+	});
+</script>

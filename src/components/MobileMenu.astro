@@ -1,0 +1,174 @@
+---
+interface Props {
+	base?: string;
+}
+
+const { base = '' } = Astro.props;
+---
+
+<div class="mobile-menu invisible fixed inset-0 z-50 block overflow-x-hidden overflow-y-auto text-ink opacity-0 md:hidden" id="mobile-menu" aria-hidden="true" inert>
+	<div class="fixed inset-0 bg-paper" data-menu-sheet aria-hidden="true"></div>
+	<div class="menu-inner relative shell box-border flex min-h-full flex-col pb-6 pt-4">
+		<div class="menu-top flex shrink-0 items-center justify-between">
+			<a href="/" aria-label="Stevan Vincent, home">©StevanVincent</a>
+			<button
+				class="menu-close relative size-11 border-0 bg-transparent p-0 text-ink focus-visible:outline-2 focus-visible:outline-offset-2"
+				type="button"
+				aria-label="Close menu"
+			>
+				<span class="absolute left-1/2 top-1/2 h-[1.5px] w-[1.15rem] -translate-x-1/2 -translate-y-1/2 rotate-45 bg-current" aria-hidden="true"></span>
+				<span class="absolute left-1/2 top-1/2 h-[1.5px] w-[1.15rem] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-current" aria-hidden="true"></span>
+			</button>
+		</div>
+
+		<nav class="menu-nav mt-12 flex shrink-0 flex-col gap-y-[clamp(1rem,3.8vh,2.25rem)]" aria-label="Mobile">
+			<a class="menu-link relative grid shrink-0 grid-cols-[1fr_auto_auto] items-baseline gap-x-3 border-b border-rule pb-4 pt-3 text-2xl font-medium tracking-tight md:text-[2.1rem]" href={`${base}#work`}>
+				<span>Work</span><sup class="align-super text-[0.5em] leading-none tracking-normal text-muted">01</sup>
+				<span class="menu-arrow block" aria-hidden="true">→</span>
+				<span class="link-line absolute inset-x-0 -bottom-px block h-px origin-left scale-x-0 bg-current"></span>
+			</a>
+			<a class="menu-link relative grid shrink-0 grid-cols-[1fr_auto_auto] items-baseline gap-x-3 border-b border-rule pb-4 pt-3 text-2xl font-medium tracking-tight md:text-[2.1rem]" href="/works">
+				<span>Archive</span><sup class="align-super text-[0.5em] leading-none tracking-normal text-muted">02</sup>
+				<span class="menu-arrow block" aria-hidden="true">→</span>
+				<span class="link-line absolute inset-x-0 -bottom-px block h-px origin-left scale-x-0 bg-current"></span>
+			</a>
+			<a class="menu-link relative grid shrink-0 grid-cols-[1fr_auto_auto] items-baseline gap-x-3 border-b border-rule pb-4 pt-3 text-2xl font-medium tracking-tight md:text-[2.1rem]" href={`${base}#approach`}>
+				<span>About</span>
+				<span class="menu-arrow block" aria-hidden="true">→</span>
+				<span class="link-line absolute inset-x-0 -bottom-px block h-px origin-left scale-x-0 bg-current"></span>
+			</a>
+			<a class="menu-link relative grid shrink-0 grid-cols-[1fr_auto_auto] items-baseline gap-x-3 border-b border-rule pb-4 pt-3 text-2xl font-medium tracking-tight md:text-[2.1rem]" href={`${base}#contact`}>
+				<span>Get in touch</span>
+				<span class="menu-arrow block" aria-hidden="true">→</span>
+				<span class="link-line absolute inset-x-0 -bottom-px block h-px origin-left scale-x-0 bg-current"></span>
+			</a>
+		</nav>
+	</div>
+</div>
+
+<script>
+	import { gsap } from 'gsap';
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const menu = document.querySelector<HTMLElement>('#mobile-menu');
+	const menuSheet = document.querySelector<HTMLElement>('[data-menu-sheet]');
+	const menuInner = document.querySelector<HTMLElement>('.menu-inner');
+	const closeButton = document.querySelector<HTMLButtonElement>('.menu-close');
+	const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+
+	if (menu && menuSheet && menuInner && closeButton && toggle) {
+		const menuLinks = menu.querySelectorAll<HTMLElement>('.menu-link');
+		let isOpen = false;
+		let openTimeline: gsap.core.Timeline | null = null;
+		let closeTimeline: gsap.core.Timeline | null = null;
+
+		menuLinks.forEach((link) => {
+			const line = link.querySelector<HTMLElement>('.link-line');
+			const arrow = link.querySelector<HTMLElement>('.menu-arrow');
+			if (!line) return;
+
+			gsap.set(line, { scaleX: 0, transformOrigin: 'left center' });
+			if (arrow) gsap.set(arrow, { x: 0 });
+
+			const enter = () => {
+				gsap.to(line, { scaleX: 1, duration: reduceMotion ? 0 : 0.35, ease: 'power2.out', overwrite: true });
+				if (arrow) {
+					gsap.to(arrow, { x: '0.25em', duration: reduceMotion ? 0 : 0.3, ease: 'power2.out', overwrite: true });
+				}
+			};
+
+			const leave = () => {
+				gsap.to(line, { scaleX: 0, duration: reduceMotion ? 0 : 0.28, ease: 'power2.out', overwrite: true });
+				if (arrow) {
+					gsap.to(arrow, { x: 0, duration: reduceMotion ? 0 : 0.28, ease: 'power2.out', overwrite: true });
+				}
+			};
+
+			link.addEventListener('pointerenter', enter);
+			link.addEventListener('pointerleave', leave);
+			link.addEventListener('focusin', enter);
+			link.addEventListener('focusout', leave);
+		});
+
+		const showMenu = () => {
+			closeTimeline?.kill();
+			openTimeline?.kill();
+			isOpen = true;
+			menu.classList.add('is-open');
+			menu.removeAttribute('inert');
+			menu.setAttribute('aria-hidden', 'false');
+			toggle.setAttribute('aria-expanded', 'true');
+			document.body.style.overflow = 'hidden';
+
+			gsap.set(menu, { autoAlpha: 1 });
+			gsap.set(menuSheet, { yPercent: reduceMotion ? 0 : -100 });
+			gsap.set(menuInner, { yPercent: 0, y: reduceMotion ? 0 : 8, autoAlpha: reduceMotion ? 1 : 0 });
+			gsap.set(menuLinks, { yPercent: reduceMotion ? 0 : 8, autoAlpha: reduceMotion ? 1 : 0 });
+
+			if (reduceMotion) {
+				closeButton.focus({ preventScroll: true });
+				return;
+			}
+
+			openTimeline = gsap.timeline({ onComplete: () => closeButton.focus({ preventScroll: true }) });
+			openTimeline.to(menuSheet, { yPercent: 0, duration: 0.55, ease: 'power4.out' }, 0);
+			openTimeline.to(menuInner, { y: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, 0.45);
+			openTimeline.to(
+				menuLinks,
+				{ yPercent: 0, autoAlpha: 1, stagger: 0.06, duration: 0.4, ease: 'power3.out' },
+				0.55,
+			);
+		};
+
+		const hideMenu = () => {
+			if (!isOpen) return;
+			openTimeline?.kill();
+			closeTimeline?.kill();
+			isOpen = false;
+			document.body.style.overflow = '';
+			toggle.setAttribute('aria-expanded', 'false');
+
+			const finish = () => {
+				menu.classList.remove('is-open');
+				menu.setAttribute('inert', '');
+				menu.setAttribute('aria-hidden', 'true');
+				gsap.set(menu, { autoAlpha: 0 });
+				gsap.set(menuSheet, { yPercent: 0 });
+				gsap.set(menuInner, { yPercent: 0, y: 0, autoAlpha: 1 });
+				toggle.focus({ preventScroll: true });
+			};
+
+			if (reduceMotion) {
+				finish();
+				return;
+			}
+
+			closeTimeline = gsap.timeline({ onComplete: finish });
+			closeTimeline.to(menuLinks, {
+				yPercent: -20,
+				autoAlpha: 0,
+				stagger: 0.05,
+				duration: 0.24,
+				ease: 'power3.in',
+			});
+			closeTimeline.to(menuInner, { yPercent: -100, duration: 0.4, ease: 'power3.inOut' }, '>-0.04');
+			closeTimeline.to(menuSheet, { yPercent: -100, duration: 0.42, ease: 'power3.inOut' }, '>-0.22');
+		};
+
+		document.addEventListener('mobile-menu:toggle', () => {
+			if (isOpen) hideMenu();
+			else showMenu();
+		});
+
+		closeButton.addEventListener('click', hideMenu);
+		menuLinks.forEach((link) => link.addEventListener('click', hideMenu));
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') hideMenu();
+		});
+
+		window.addEventListener('resize', () => {
+			if (window.innerWidth > 767) hideMenu();
+		});
+	}
+</script>

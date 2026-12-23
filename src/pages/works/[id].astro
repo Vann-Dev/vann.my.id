@@ -1,0 +1,183 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MobileMenu from '../../components/MobileMenu.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { getWorks, type Work } from '../../lib/works';
+
+export async function getStaticPaths() {
+	const works = await getWorks();
+
+	return works.map((work, index) => ({
+		params: { id: work.id },
+		props: {
+			work,
+			next: works[index + 1] ?? works[0] ?? null,
+		},
+	}));
+}
+
+interface Props {
+	work: Work;
+	next: Work | null;
+}
+
+const { work, next } = Astro.props;
+const { title, year, image, summary, role, stack, description, gallery, links } = work.data;
+const hasDetails = Boolean(summary || role || stack.length > 0 || description.length > 0);
+---
+
+<Layout
+	title={`${title} — Works — Stevan Vincent`}
+	description={summary ?? `${title}, a project by Stevan Vincent.`}
+>
+	<SiteHeader base="/" />
+
+	<main>
+		<article class="shell">
+			<a
+				class="action mt-[clamp(2rem,4.5vw,3.5rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)]"
+				href="/works"
+				data-action-direction="left"
+			>
+				<span class="arrow block" aria-hidden="true">←</span>
+				All works
+			</a>
+
+			<header class="mt-[clamp(2rem,5vw,4rem)]">
+				<p class="m-0 tabular-nums text-[clamp(0.8125rem,1.2vw,1rem)] text-muted">{year}</p>
+				<h1
+					class="mb-0 mt-[0.4em] text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.95] tracking-[-0.04em]"
+					data-work-title
+				>{title}</h1>
+				{summary && (
+					<p class="mt-[clamp(1.4rem,3vw,2.2rem)] mb-0 max-w-[42ch] text-[clamp(1.125rem,2.1vw,1.65rem)] leading-[1.25] tracking-[-0.02em]">
+						{summary}
+					</p>
+				)}
+			</header>
+
+			{hasDetails && (
+				<dl class="mt-[clamp(2rem,5vw,3.5rem)] mb-0 grid grid-cols-1 gap-y-4 border-t border-rule pt-[clamp(1.2rem,2.4vw,1.75rem)] text-[clamp(0.8125rem,1.4vw,0.9375rem)] sm:grid-cols-3 sm:gap-x-[clamp(1.5rem,3vw,3rem)]">
+					{role && (
+						<div>
+							<dt class="m-0 text-muted">[ Role ]</dt>
+							<dd class="m-0 mt-[0.45em]">{role}</dd>
+						</div>
+					)}
+					{stack.length > 0 && (
+						<div>
+							<dt class="m-0 text-muted">[ Stack ]</dt>
+							<dd class="m-0 mt-[0.45em]">{stack.join(', ')}</dd>
+						</div>
+					)}
+					<div>
+						<dt class="m-0 text-muted">[ Year ]</dt>
+						<dd class="m-0 mt-[0.45em] tabular-nums">{year}</dd>
+					</div>
+				</dl>
+			)}
+
+			<figure
+				class="m-0 mt-[clamp(2rem,5vw,4rem)] overflow-hidden border border-rule bg-[#f4f4f4] [aspect-ratio:16/10]"
+				data-work-media
+			>
+				<img
+					src={image}
+					alt={`${title} preview`}
+					width="1600"
+					height="900"
+					class="block size-full object-cover"
+				/>
+			</figure>
+
+			{description.length > 0 && (
+				<section class="mt-[clamp(2.5rem,6vw,5rem)] grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-5 border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)] md:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)]">
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Overview ]</h2>
+					<div class="max-w-[62ch] space-y-[1em] text-[clamp(1rem,1.7vw,1.25rem)] leading-[1.45]">
+						{description.map((paragraph) => <p class="m-0">{paragraph}</p>)}
+					</div>
+				</section>
+			)}
+
+			{gallery.length > 0 && (
+				<section class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]">
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Gallery ]</h2>
+					<div class="mt-[clamp(1.2rem,2.4vw,1.75rem)] grid grid-cols-1 gap-x-[clamp(1rem,2vw,1.5rem)] gap-y-[clamp(1rem,2vw,1.5rem)] sm:grid-cols-2">
+						{gallery.map((src) => (
+							<figure class="m-0 overflow-hidden border border-rule bg-[#f4f4f4]">
+								<img src={src} alt={`${title} detail`} width="1200" height="900" loading="lazy" class="block h-auto w-full object-cover" />
+							</figure>
+						))}
+					</div>
+				</section>
+			)}
+
+			{links.length > 0 && (
+				<section class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]">
+					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Links ]</h2>
+					<ul class="m-0 mt-[clamp(0.75rem,1.6vw,1.2rem)] list-none p-0">
+						{links.map((link) => (
+							<li class="border-b border-rule">
+								<a
+									class="action flex items-baseline justify-between gap-6 py-[clamp(0.75rem,1.6vw,1.1rem)] text-[clamp(1rem,1.7vw,1.25rem)]"
+									href={link.href}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<span>{link.label}</span>
+									<span class="arrow block" aria-hidden="true">↗</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			{next && next.id !== work.id && (
+				<nav class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next project">
+					<a class="action grid grid-cols-[1fr_auto] items-baseline gap-6" href={`/works/${next.id}`}>
+						<span>
+							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next project ]</span>
+							<span class="mt-[0.35em] block text-[clamp(1.75rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em]">{next.data.title}</span>
+						</span>
+						<span class="arrow block text-[clamp(1rem,1.6vw,1.35rem)]" aria-hidden="true">→</span>
+					</a>
+				</nav>
+			)}
+		</article>
+
+		<SiteFooter />
+	</main>
+</Layout>
+
+<MobileMenu slot="overlay" base="/" />
+
+<script>
+	import { gsap } from 'gsap';
+	import { initActionHover } from '../../lib/actionHover';
+	import { whenPageIntroDone } from '../../lib/pageIntro';
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	initActionHover(reduceMotion);
+
+	whenPageIntroDone().then(() => {
+		if (reduceMotion) return;
+
+		gsap.from('[data-work-title]', {
+			y: 18,
+			autoAlpha: 0,
+			duration: 0.7,
+			ease: 'power3.out',
+		});
+
+		gsap.from('[data-work-media]', {
+			y: 24,
+			autoAlpha: 0,
+			duration: 0.8,
+			ease: 'power3.out',
+			delay: 0.1,
+		});
+	});
+</script>

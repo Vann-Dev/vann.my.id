@@ -1,0 +1,621 @@
+---
+const heroImages = [
+	{ src: '/images/hero-1.jpg' },
+	{ src: '/images/hero-2.jpg' },
+	{ src: '/images/hero-3.jpg' },
+];
+
+const introLines = [
+	['Front-End', 'and'],
+	['Full-Stack', 'Developer', 'based', 'in', 'Indonesia'],
+	['[', 'BSD,', 'Tangerang', 'Selatan', ']'],
+];
+---
+
+<section class="shell relative flex flex-col justify-center py-[clamp(2.5rem,6vh,4.5rem)] max-sm:min-h-[26rem] sm:min-h-[calc(100svh-2.75rem)]">
+	<h1
+		class="hero-name flex items-center justify-center gap-[clamp(0.75rem,1.5vw,1.5rem)] text-[clamp(2.1rem,12vw,10.75rem)] font-medium leading-[1.1] tracking-[-0.048em] whitespace-nowrap"
+		aria-label="Stevan Vincent"
+		data-hero-name
+	>
+		<span class="block" aria-hidden="true" data-hero-name-word>
+			{'Stevan'.split('').map((char) => (
+				<span class="relative inline-block" data-hero-letter>
+					<span class="inline-block" data-hero-letter-base>{char}</span>
+					<span
+						class="pointer-events-none invisible absolute inset-0 flex items-center justify-center whitespace-nowrap opacity-0"
+						aria-hidden="true"
+						data-hero-letter-glitch
+					>
+						{char}
+					</span>
+				</span>
+			))}
+		</span>
+		<span
+			class="hero-flip relative block aspect-square w-[clamp(2.2rem,9.4vw,10.5rem)] flex-none overflow-hidden bg-ink"
+			aria-hidden="true"
+		>
+			{heroImages.map((image, index) => (
+				<img
+					src={image.src}
+					alt=""
+					width="900"
+					height="900"
+					loading={index === 0 ? 'eager' : 'lazy'}
+					decoding="async"
+					class="hero-flip-image absolute inset-0 h-full w-full object-cover"
+				/>
+			))}
+		</span>
+		<span class="block" aria-hidden="true" data-hero-name-word>
+			{'Vincent'.split('').map((char) => (
+				<span class="relative inline-block" data-hero-letter>
+					<span class="inline-block" data-hero-letter-base>{char}</span>
+					<span
+						class="pointer-events-none invisible absolute inset-0 flex items-center justify-center whitespace-nowrap opacity-0"
+						aria-hidden="true"
+						data-hero-letter-glitch
+					>
+						{char}
+					</span>
+				</span>
+			))}
+		</span>
+	</h1>
+
+	<p
+		class="hero-drop relative mx-auto mt-[clamp(1.9rem,5vh,4.25rem)] max-w-[46ch] cursor-pointer text-center text-[clamp(1.5rem,3.6vw,3.4rem)] font-normal leading-[1.16] tracking-[-0.012em] focus-visible:outline-2 focus-visible:outline-offset-8 [text-wrap:balance] max-sm:max-w-[30ch] max-sm:text-[clamp(1.2rem,5.5vw,1.75rem)] max-sm:leading-[1.16]"
+		role="button"
+		tabindex="0"
+		aria-describedby="hero-drop-hint"
+		data-hero-drop
+	>
+		{introLines.map((line, lineIndex) => (
+			<Fragment>
+				{lineIndex > 0 && (
+					<>
+						<br class="max-sm:hidden" />
+						{' '}
+					</>
+				)}
+				<span class={lineIndex === 2 ? 'whitespace-nowrap max-sm:whitespace-normal' : 'contents'}>
+					{line.map((word, wordIndex) => (
+						<Fragment>
+							{wordIndex > 0 && ' '}
+							<span class="relative inline-block" data-hero-word>{word}</span>
+						</Fragment>
+					))}
+				</span>
+			</Fragment>
+		))}
+	</p>
+	<span id="hero-drop-hint" class="sr-only">Activate to drop every word with gravity. Drag any word and release it to make it fall again.</span>
+</section>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const frame = document.querySelector<HTMLElement>('.hero-flip');
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const heroSection = document.querySelector<HTMLElement>('.hero-name')?.closest<HTMLElement>('section');
+
+	if (heroSection && !reduceMotion) {
+		gsap.to(heroSection, {
+			scale: 0.94,
+			autoAlpha: 0.3,
+			transformOrigin: '50% 0%',
+			ease: 'none',
+			scrollTrigger: {
+				trigger: heroSection,
+				start: 'top top',
+				end: 'bottom top',
+				pin: true,
+				pinSpacing: false,
+				anticipatePin: 1,
+				scrub: 0.6,
+			},
+		});
+	}
+
+	const name = document.querySelector<HTMLElement>('[data-hero-name]');
+
+	if (name) {
+		const letters = Array.from(name.querySelectorAll<HTMLElement>('[data-hero-letter]'));
+		const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+		const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+
+		for (const letter of letters) {
+			const base = letter.querySelector<HTMLElement>('[data-hero-letter-base]');
+			const glitch = letter.querySelector<HTMLElement>('[data-hero-letter-glitch]');
+			if (!base || !glitch) continue;
+
+			let frameTimer = 0;
+			let resetTimer = 0;
+
+			const settle = () => {
+				window.clearInterval(frameTimer);
+				frameTimer = 0;
+				gsap.to(glitch, { autoAlpha: 0, duration: 0.08, overwrite: true });
+				gsap.to(base, { autoAlpha: 1, duration: 0.08, overwrite: true });
+			};
+
+			letter.addEventListener('pointerenter', () => {
+				if (reduceMotion) return;
+
+				window.clearInterval(frameTimer);
+				window.clearTimeout(resetTimer);
+
+				gsap.set(base, { autoAlpha: 0 });
+				gsap.set(glitch, { autoAlpha: 1 });
+
+				const tick = () => {
+					glitch.textContent = randomGlyph();
+				};
+
+				tick();
+				frameTimer = window.setInterval(tick, 50);
+				resetTimer = window.setTimeout(settle, 500);
+			});
+		}
+	}
+
+	if (frame) {
+		const layers = Array.from(frame.querySelectorAll<HTMLElement>('.hero-flip-image'));
+
+		if (layers.length > 1) {
+			gsap.set(layers, { autoAlpha: 0, scale: 0.92 });
+			gsap.set(layers[0], { autoAlpha: 1, scale: 1 });
+
+			if (!reduceMotion) {
+				let active = 0;
+
+				const advance = () => {
+					const next = (active + 1) % layers.length;
+					const outgoing = layers[active];
+					const incoming = layers[next];
+
+					gsap.set(incoming, { autoAlpha: 0, scale: 0.92, zIndex: 2 });
+					gsap.set(outgoing, { zIndex: 1 });
+
+					gsap
+						.timeline({
+							onComplete: () => {
+								gsap.set(outgoing, { autoAlpha: 0, scale: 0.92 });
+								active = next;
+								gsap.delayedCall(3, advance);
+							},
+						})
+						.to(outgoing, { scale: 1.18, autoAlpha: 0, duration: 0.9, ease: 'power2.inOut' }, 0)
+						.to(incoming, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'power3.out' }, 0.25);
+				};
+
+				whenPageIntroDone().then(() => gsap.delayedCall(3, advance));
+			}
+		}
+	}
+
+	const drop = document.querySelector<HTMLElement>('[data-hero-drop]');
+	const hero = drop?.closest<HTMLElement>('section');
+	const wordEls = Array.from(drop?.querySelectorAll<HTMLElement>('[data-hero-word]') ?? []);
+
+	if (drop && hero && wordEls.length > 0) {
+		interface WordBody {
+			el: HTMLElement;
+			/* Original layout position inside the paragraph. */
+			homeX: number;
+			homeY: number;
+			w: number;
+			h: number;
+			/* Offset from the original position, in paragraph coordinates. */
+			x: number;
+			y: number;
+			vx: number;
+			vy: number;
+			dragging: boolean;
+			supported: boolean;
+			lastSquash: number;
+			setX: (value: number) => void;
+			setY: (value: number) => void;
+		}
+
+		const GRAVITY = 2600;
+		const AIR_DRAG = 0.999;
+		const FLOOR_BOUNCE = 0.3;
+		const WORD_BOUNCE = 0.16;
+		const BOUNCE_THRESHOLD = 200;
+		const MAX_STEP = 1 / 30;
+
+		const arena = { left: 0, right: 0, ceiling: 0, floor: 0 };
+		const bodies: WordBody[] = [];
+		const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let active = false;
+		let tickerRunning = false;
+		let resizeTimer = 0;
+
+		/* The play area is the hero box. Everything is kept in paragraph coordinates. */
+		const refreshArena = () => {
+			const paragraph = drop.getBoundingClientRect();
+			const heroRect = hero.getBoundingClientRect();
+			const heroStyles = window.getComputedStyle(hero);
+
+			arena.left = heroRect.left + parseFloat(heroStyles.paddingLeft) - paragraph.left;
+			arena.right = heroRect.right - parseFloat(heroStyles.paddingRight) - paragraph.left;
+			arena.ceiling = heroRect.top + parseFloat(heroStyles.paddingTop) - paragraph.top;
+			arena.floor = heroRect.bottom - parseFloat(heroStyles.paddingBottom) - paragraph.top;
+		};
+
+		const clamp = (min: number, max: number, value: number) =>
+			Math.min(Math.max(value, min), Math.max(min, max));
+
+		const minXOffset = (body: WordBody) => arena.left - body.homeX;
+		const maxXOffset = (body: WordBody) =>
+			Math.max(minXOffset(body), arena.right - body.homeX - body.w);
+		const ceilingOffset = (body: WordBody) => arena.ceiling - body.homeY;
+		const floorOffset = (body: WordBody) => arena.floor - body.homeY - body.h;
+
+		const paint = () => {
+			for (const body of bodies) {
+				body.setX(body.x);
+				body.setY(body.y);
+			}
+		};
+
+		/* A short squash on impact, eased back to the normal word shape. */
+		const squash = (body: WordBody, impact: number) => {
+			if (motionQuery.matches) return;
+
+			const now = performance.now();
+			if (now - body.lastSquash < 90) return;
+			body.lastSquash = now;
+
+			const amount = Math.min(0.12, Math.max(0.04, impact / 9000));
+			gsap.fromTo(
+				body.el,
+				{ scaleX: 1 + amount * 0.7, scaleY: 1 - amount },
+				{ scaleX: 1, scaleY: 1, duration: 0.42, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' },
+			);
+		};
+
+		/*
+		 * Every word is measured while the text is still laid out normally.
+		 * Converting one word at a time reflows the rest of the line, so all
+		 * boxes are collected first and the paragraph keeps its measured size.
+		 */
+		const measure = () => {
+			const paragraph = drop.getBoundingClientRect();
+			const boxes = wordEls.map((el) => el.getBoundingClientRect());
+
+			drop.style.width = `${paragraph.width}px`;
+			drop.style.height = `${paragraph.height}px`;
+			drop.style.maxWidth = `${paragraph.width}px`;
+			drop.classList.add('select-none');
+
+			wordEls.forEach((el, index) => {
+				const box = boxes[index];
+				const homeX = box.left - paragraph.left;
+				const homeY = box.top - paragraph.top;
+
+				el.style.position = 'absolute';
+				el.style.left = `${homeX}px`;
+				el.style.top = `${homeY}px`;
+				el.style.width = `${box.width}px`;
+				el.style.whiteSpace = 'nowrap';
+				el.style.zIndex = String(10 + index);
+				el.classList.add('select-none', 'touch-none', 'cursor-grab', 'active:cursor-grabbing');
+
+				gsap.set(el, { x: 0, y: 0, transformOrigin: '50% 100%' });
+
+				const body: WordBody = {
+					el,
+					homeX,
+					homeY,
+					w: box.width,
+					h: box.height,
+					x: 0,
+					y: 0,
+					vx: 0,
+					vy: 0,
+					dragging: false,
+					supported: false,
+					lastSquash: 0,
+					setX: gsap.quickSetter(el, 'x', 'px'),
+					setY: gsap.quickSetter(el, 'y', 'px'),
+				};
+
+				bodies.push(body);
+				bindDrag(body, 10 + index);
+			});
+
+			refreshArena();
+		};
+
+		const bindDrag = (body: WordBody, baseZ: number) => {
+			let pointerId = -1;
+			let startPointerX = 0;
+			let startPointerY = 0;
+			let startX = 0;
+			let startY = 0;
+			let lastPointerX = 0;
+			let lastPointerY = 0;
+			let lastPointerTime = 0;
+			let velocityX = 0;
+			let velocityY = 0;
+
+			const release = (event: PointerEvent, thrown: boolean) => {
+				if (!body.dragging || event.pointerId !== pointerId) return;
+
+				body.dragging = false;
+				pointerId = -1;
+				gsap.set(body.el, { zIndex: baseZ });
+
+				if (motionQuery.matches || !thrown) {
+					body.vx = 0;
+					body.vy = 0;
+					return;
+				}
+
+				const idle = performance.now() - lastPointerTime > 90;
+				body.vx = idle ? 0 : clamp(-1600, 1600, velocityX);
+				body.vy = idle ? 0 : clamp(-1600, 1600, velocityY);
+				startTicker();
+			};
+
+			body.el.addEventListener('pointerdown', (event: PointerEvent) => {
+				if (!active || body.dragging || (event.pointerType === 'mouse' && event.button !== 0)) return;
+
+				event.preventDefault();
+				event.stopPropagation();
+
+				body.dragging = true;
+				pointerId = event.pointerId;
+				body.el.setPointerCapture(pointerId);
+
+				gsap.killTweensOf(body.el, 'scaleX,scaleY');
+				gsap.set(body.el, { zIndex: 40, scaleX: 1, scaleY: 1 });
+
+				startPointerX = event.clientX;
+				startPointerY = event.clientY;
+				lastPointerX = event.clientX;
+				lastPointerY = event.clientY;
+				lastPointerTime = performance.now();
+				startX = body.x;
+				startY = body.y;
+				velocityX = 0;
+				velocityY = 0;
+
+				startTicker();
+			});
+
+			body.el.addEventListener('pointermove', (event: PointerEvent) => {
+				if (!body.dragging || event.pointerId !== pointerId) return;
+
+				event.preventDefault();
+
+				const now = performance.now();
+				const dt = Math.max(1, now - lastPointerTime) / 1000;
+				const sampleX = (event.clientX - lastPointerX) / dt;
+				const sampleY = (event.clientY - lastPointerY) / dt;
+
+				velocityX = velocityX * 0.55 + sampleX * 0.45;
+				velocityY = velocityY * 0.55 + sampleY * 0.45;
+				lastPointerX = event.clientX;
+				lastPointerY = event.clientY;
+				lastPointerTime = now;
+
+				body.x = clamp(minXOffset(body), maxXOffset(body), startX + event.clientX - startPointerX);
+				body.y = clamp(ceilingOffset(body), floorOffset(body), startY + event.clientY - startPointerY);
+
+				if (!tickerRunning) {
+					body.setX(body.x);
+					body.setY(body.y);
+				}
+			});
+
+			body.el.addEventListener('pointerup', (event: PointerEvent) => release(event, true));
+			body.el.addEventListener('pointercancel', (event: PointerEvent) => release(event, false));
+			body.el.addEventListener('lostpointercapture', () => {
+				if (!body.dragging) return;
+				body.dragging = false;
+				pointerId = -1;
+				body.vx = 0;
+				body.vy = 0;
+				gsap.set(body.el, { zIndex: baseZ });
+			});
+		};
+
+		const collideWithFrame = () => {
+			for (const body of bodies) {
+				if (body.dragging) continue;
+
+				const floor = floorOffset(body);
+				if (body.y >= floor) {
+					body.y = floor;
+					body.supported = true;
+
+					if (body.vy > BOUNCE_THRESHOLD) {
+						squash(body, body.vy);
+						body.vy = -body.vy * FLOOR_BOUNCE;
+					} else {
+						body.vy = 0;
+					}
+
+					body.vx *= 0.82;
+					if (Math.abs(body.vx) < 12) body.vx = 0;
+				}
+
+				const ceiling = ceilingOffset(body);
+				if (body.y < ceiling) {
+					body.y = ceiling;
+					if (body.vy < 0) body.vy = 0;
+				}
+
+				const minX = minXOffset(body);
+				const maxX = maxXOffset(body);
+				if (body.x < minX) {
+					body.x = minX;
+					if (body.vx < 0) body.vx = -body.vx * 0.4;
+				}
+				if (body.x > maxX) {
+					body.x = maxX;
+					if (body.vx > 0) body.vx = -body.vx * 0.4;
+				}
+			}
+		};
+
+		/* Words land on each other instead of passing through. */
+		const collideWords = () => {
+			const ordered = [...bodies].sort((a, b) => a.homeY + a.y - (b.homeY + b.y));
+
+			for (let pass = 0; pass < 3; pass++) {
+				for (let i = 0; i < ordered.length; i++) {
+					for (let j = i + 1; j < ordered.length; j++) {
+						const a = ordered[i];
+						const b = ordered[j];
+						if (a.dragging || b.dragging) continue;
+
+						const ax = a.homeX + a.x;
+						const ay = a.homeY + a.y;
+						const bx = b.homeX + b.x;
+						const by = b.homeY + b.y;
+						const overlapX = Math.min(ax + a.w, bx + b.w) - Math.max(ax, bx);
+						if (overlapX <= 0.5) continue;
+
+						const overlapY = Math.min(ay + a.h, by + b.h) - Math.max(ay, by);
+						if (overlapY <= 0) continue;
+
+						if (overlapY < overlapX) {
+							const top = ay <= by ? a : b;
+							const bottom = top === a ? b : a;
+							const target = bottom.homeY + bottom.y - top.h;
+
+							if (top.homeY + top.y > target) {
+								top.y = Math.max(target - top.homeY, ceilingOffset(top));
+								top.supported = true;
+
+								if (top.vy > BOUNCE_THRESHOLD) {
+									squash(top, top.vy);
+									top.vy = -top.vy * WORD_BOUNCE;
+								} else if (top.vy > 0) {
+									top.vy = 0;
+								}
+
+								top.vx *= 0.92;
+							}
+						} else {
+							const direction = ax < bx ? 1 : -1;
+							a.x = clamp(minXOffset(a), maxXOffset(a), a.x - (direction * overlapX) / 2);
+							b.x = clamp(minXOffset(b), maxXOffset(b), b.x + (direction * overlapX) / 2);
+							a.vx *= 0.85;
+							b.vx *= 0.85;
+						}
+					}
+				}
+			}
+		};
+
+		const step = (dt: number) => {
+			for (const body of bodies) {
+				body.supported = false;
+				if (body.dragging) continue;
+
+				body.vy += GRAVITY * dt;
+				body.vx *= AIR_DRAG;
+				body.x += body.vx * dt;
+				body.y += body.vy * dt;
+			}
+
+			collideWithFrame();
+			collideWords();
+		};
+
+		const isSettled = () =>
+			bodies.every(
+				(body) =>
+					!body.dragging &&
+					body.supported &&
+					Math.abs(body.vx) < 1 &&
+					Math.abs(body.vy) < 1,
+			);
+
+		const tick = (_time: number, deltaTime: number) => {
+			step(Math.min(deltaTime / 1000, MAX_STEP));
+			paint();
+
+			if (isSettled()) stopTicker();
+		};
+
+		const startTicker = () => {
+			if (motionQuery.matches || tickerRunning) return;
+			tickerRunning = true;
+			gsap.ticker.add(tick);
+		};
+
+		const stopTicker = () => {
+			if (!tickerRunning) return;
+			tickerRunning = false;
+			gsap.ticker.remove(tick);
+		};
+
+		const activate = () => {
+			if (active) return;
+			active = true;
+
+			drop.classList.remove('cursor-pointer');
+			drop.removeAttribute('role');
+			drop.removeAttribute('tabindex');
+			drop.removeAttribute('aria-describedby');
+			drop.removeEventListener('click', activate);
+			drop.removeEventListener('keydown', onKeydown);
+
+			measure();
+
+			/* A little sideways scatter keeps the landing from forming neat columns. */
+			const scatter = !motionQuery.matches;
+			for (const body of bodies) {
+				body.vx = scatter ? (Math.random() - 0.5) * 260 : 0;
+				body.vy = scatter ? (Math.random() - 0.5) * 60 : 0;
+			}
+
+			if (motionQuery.matches) {
+				for (let i = 0; i < 600 && !isSettled(); i++) step(1 / 60);
+				paint();
+				return;
+			}
+
+			startTicker();
+		};
+
+		const onKeydown = (event: KeyboardEvent) => {
+			if (event.key !== 'Enter' && event.key !== ' ') return;
+			event.preventDefault();
+			activate();
+		};
+
+		drop.addEventListener('click', activate);
+		drop.addEventListener('keydown', onKeydown);
+
+		window.addEventListener('resize', () => {
+			if (!active) return;
+
+			window.clearTimeout(resizeTimer);
+			resizeTimer = window.setTimeout(() => {
+				refreshArena();
+
+				for (const body of bodies) {
+					if (body.dragging) continue;
+					body.x = clamp(minXOffset(body), maxXOffset(body), body.x);
+					body.y = clamp(ceilingOffset(body), floorOffset(body), body.y);
+				}
+
+				paint();
+				startTicker();
+			}, 200);
+		});
+	}
+</script>

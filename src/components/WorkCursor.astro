@@ -1,0 +1,16 @@
+---
+interface Props {
+	image: string;
+}
+
+const { image } = Astro.props;
+---
+
+<div slot="overlay" class="pointer-events-none fixed left-0 top-0 z-30" data-work-follow aria-hidden="true">
+	<img
+		src={image}
+		alt=""
+		class="block h-auto w-[clamp(12rem,18vw,16rem)] opacity-0"
+		data-work-follow-image
+	/>
+</div>

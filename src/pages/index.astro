@@ -1,0 +1,195 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Hero from '../components/Hero.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import WorkList from '../components/WorkList.astro';
+import WorkCursor from '../components/WorkCursor.astro';
+import { getFeaturedWorks } from '../lib/works';
+
+const featuredWorks = await getFeaturedWorks();
+
+const approachStatement =
+	'Hello, my name is Stevan. I design and build calm, thoughtful interfaces for the web, turning complicated products into something simple that people actually enjoy using.';
+
+---
+
+<Layout>
+	<SiteHeader />
+
+	<main>
+		<Hero />
+
+		<section class="shell relative z-10 bg-paper" id="approach">
+			<div class="flex min-h-svh items-center justify-center" data-approach-stage>
+				<p
+					class="relative m-0 max-w-[24ch] text-center text-[clamp(1.85rem,5.2vw,4.9rem)] font-medium leading-[1.04] tracking-[-0.035em] [text-wrap:pretty]"
+					aria-hidden="true"
+					data-approach-statement
+				>
+					{approachStatement.split(' ').map((word, wordIndex) => (
+						<Fragment>
+							{wordIndex > 0 && ' '}
+							<span class="inline-block whitespace-nowrap" data-approach-word>
+								{word.split('').map((char) => (
+									<span class="text-ink opacity-5" data-approach-char>{char}</span>
+								))}
+							</span>
+						</Fragment>
+					))}
+				</p>
+			</div>
+
+			<p class="sr-only">{approachStatement}</p>
+		</section>
+
+		<section class="works shell mt-[clamp(3.5rem,9.6vw,8rem)]" id="work">
+			<div class="mb-[clamp(1.4rem,3vw,2.15rem)] flex items-baseline justify-between gap-6">
+				<h2 class="works-title m-0 text-[clamp(2rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.035em]">Selected works</h2>
+				<a class="action hidden items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)] min-[480px]:inline-flex" href="/works">
+					<span class="arrow block" aria-hidden="true">→</span>
+					See all works
+				</a>
+			</div>
+
+			<WorkList works={featuredWorks} />
+		</section>
+
+		<SiteFooter />
+	</main>
+</Layout>
+
+<MobileMenu slot="overlay" />
+<WorkCursor slot="overlay" image={featuredWorks[0]?.data.image ?? '/images/exam.webp'} />
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { initActionHover } from '../lib/actionHover';
+	import { whenPageIntroDone } from '../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	initActionHover(reduceMotion);
+
+	const approachText = document.querySelector<HTMLElement>('[data-approach-statement]');
+	const approachStage = document.querySelector<HTMLElement>('[data-approach-stage]');
+	const approachWords = Array.from(
+		approachText?.querySelectorAll<HTMLElement>('[data-approach-word]') ?? [],
+	);
+
+	if (approachText && approachStage && approachWords.length > 0 && !reduceMotion) {
+		const RADIUS = 170;
+		const PULL = 0.22;
+		const MAX_SHIFT = 18;
+
+		const followers = approachWords.map((word) => ({
+			word,
+			toX: gsap.quickTo(word, 'x', { duration: 0.5, ease: 'power3.out' }),
+			toY: gsap.quickTo(word, 'y', { duration: 0.5, ease: 'power3.out' }),
+		}));
+
+		const followPointer = (event: PointerEvent) => {
+			const box = approachText.getBoundingClientRect();
+
+			for (const { word, toX, toY } of followers) {
+				const centerX = box.left + word.offsetLeft + word.offsetWidth / 2;
+				const centerY = box.top + word.offsetTop + word.offsetHeight / 2;
+				const dx = event.clientX - centerX;
+				const dy = event.clientY - centerY;
+				const distance = Math.hypot(dx, dy);
+
+				if (distance > RADIUS) {
+					toX(0);
+					toY(0);
+					continue;
+				}
+
+				const falloff = 1 - distance / RADIUS;
+				const strength = falloff * falloff * PULL;
+
+				toX(gsap.utils.clamp(-MAX_SHIFT, MAX_SHIFT, dx * strength));
+				toY(gsap.utils.clamp(-MAX_SHIFT, MAX_SHIFT, dy * strength));
+			}
+		};
+
+		const releaseWords = () => {
+			for (const { toX, toY } of followers) {
+				toX(0);
+				toY(0);
+			}
+		};
+
+		approachStage.addEventListener('pointermove', (event) => {
+			if (event.pointerType === 'touch') return;
+			followPointer(event);
+		});
+		approachStage.addEventListener('pointerleave', releaseWords);
+	}
+
+
+	whenPageIntroDone().then(() => {
+		gsap.matchMedia().add(
+			{
+				isDesktop: '(min-width: 760px)',
+				reduceMotion: '(prefers-reduced-motion: reduce)',
+			},
+			(context) => {
+				const { isDesktop, reduceMotion } = context.conditions;
+
+				gsap.from('[data-hero-name-word]', {
+					yPercent: 14,
+					autoAlpha: 0,
+					duration: reduceMotion ? 0 : 0.9,
+					ease: 'power3.out',
+					stagger: 0.08,
+				});
+
+			},
+		);
+
+		gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+			gsap.from('.role, .works-title, .action', {
+				y: 14,
+				autoAlpha: 0,
+				duration: 0.65,
+				ease: 'power2.out',
+				stagger: 0.06,
+				delay: 0.25,
+			});
+		});
+
+		const statement = document.querySelector<HTMLElement>('[data-approach-statement]');
+		const statementStage = document.querySelector<HTMLElement>('[data-approach-stage]');
+		const statementChars = Array.from(
+			statement?.querySelectorAll<HTMLElement>('[data-approach-char]') ?? [],
+		);
+
+		if (statementStage && statement && statementChars.length > 0) {
+			if (reduceMotion) {
+				gsap.set(statementChars, { opacity: 1 });
+			} else {
+				gsap
+					.timeline({
+						scrollTrigger: {
+							trigger: statementStage,
+							start: 'top top',
+							end: '+=180%',
+							pin: statementStage,
+							anticipatePin: 1,
+							scrub: 0.6,
+						},
+					})
+					.to(statementChars, {
+						opacity: 1,
+						duration: 1,
+						ease: 'none',
+						stagger: { amount: 2.2 },
+					});
+			}
+		}
+	});
+</script>

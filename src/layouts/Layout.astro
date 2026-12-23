@@ -1,0 +1,156 @@
+---
+import '../styles/global.css';
+import PageLoader from '../components/PageLoader.astro';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Stevan Vincent — Full-Stack Developer & AI Engineer',
+	description = 'Stevan Vincent, full-stack developer and AI engineer based in Indonesia, BSD, Tangerang Selatan.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#ffffff" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<title>{title}</title>
+	</head>
+	<body class="overflow-x-hidden">
+		<PageLoader />
+		<div id="smooth-wrapper">
+			<div id="smooth-content">
+				<slot />
+			</div>
+		</div>
+		<slot name="overlay" />
+	</body>
+</html>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { ScrollSmoother } from 'gsap/ScrollSmoother';
+	import { PAGE_INTRO_DONE_EVENT } from '../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const content = document.querySelector<HTMLElement>('#smooth-content');
+	const loader = document.querySelector<HTMLElement>('#page-loader');
+	const loaderCount = loader?.querySelector<HTMLElement>('.page-loader-count');
+	const loaderBar = loader?.querySelector<HTMLElement>('.page-loader-bar');
+	let smoother: ScrollSmoother | null = null;
+
+	if (content) {
+		if (!reduceMotion) {
+			const effects = window.matchMedia('(min-width: 768px)').matches;
+
+			smoother = ScrollSmoother.create({
+				wrapper: '#smooth-wrapper',
+				content: '#smooth-content',
+				smooth: 1.2,
+				smoothTouch: 0,
+				effects,
+			});
+		}
+
+		if (loader && loaderCount && loaderBar && !reduceMotion) {
+			smoother?.paused(true);
+			runPageIntro({ loader, loaderCount, loaderBar, onDone: () => smoother?.paused(false) });
+		} else {
+			loader?.remove();
+			document.documentElement.dataset.pageIntro = 'done';
+			document.dispatchEvent(new CustomEvent(PAGE_INTRO_DONE_EVENT));
+			gsap.set(content, { autoAlpha: 1 });
+		}
+	}
+
+	interface PageIntro {
+		loader: HTMLElement;
+		loaderCount: HTMLElement;
+		loaderBar: HTMLElement;
+		onDone: () => void;
+	}
+
+	function waitForWindowLoad() {
+		if (document.readyState === 'complete') return Promise.resolve();
+
+		return new Promise<void>((resolve) => {
+			window.addEventListener('load', () => resolve(), { once: true });
+		});
+	}
+
+	function runPageIntro({ loader, loaderCount, loaderBar, onDone }: PageIntro) {
+		gsap.set(content, { autoAlpha: 0, scale: 0.985 });
+		gsap.set(loader, { autoAlpha: 1 });
+		document.body.style.overflow = 'hidden';
+
+		const progress = { value: 0 };
+		const paintProgress = () => {
+			const value = Math.round(progress.value);
+			loaderCount.textContent = `${value}%`;
+			gsap.set(loaderBar, { scaleX: progress.value / 100 });
+		};
+
+		const firstStep = new Promise<void>((resolve) => {
+			gsap.to(progress, {
+				value: 96,
+				duration: 1.1,
+				ease: 'power2.out',
+				onUpdate: paintProgress,
+				onComplete: resolve,
+			});
+		});
+
+		const assetsReady = Promise.race([
+			Promise.all([document.fonts.ready, waitForWindowLoad()]),
+			new Promise<void>((resolve) => setTimeout(resolve, 4500)),
+		]);
+
+		Promise.all([firstStep, assetsReady]).then(() => {
+			gsap.to(progress, {
+				value: 100,
+				duration: 0.35,
+				ease: 'power2.out',
+				onUpdate: paintProgress,
+				onComplete: () => {
+					gsap
+						.timeline({
+							onComplete: () => {
+								loader.remove();
+								document.body.style.overflow = '';
+								document.documentElement.dataset.pageIntro = 'done';
+								document.dispatchEvent(new CustomEvent(PAGE_INTRO_DONE_EVENT));
+								onDone();
+							},
+						})
+						.to(loader, { yPercent: -100, duration: 1, ease: 'power4.inOut' }, 0)
+						.to(
+							content,
+							{
+								autoAlpha: 1,
+								scale: 1,
+								duration: 1.05,
+								ease: 'power3.out',
+								clearProps: 'opacity,visibility,scale',
+							},
+							0.12,
+						);
+				},
+			});
+		});
+	}
+
+	window.addEventListener('beforeunload', () => smoother?.kill());
+</script>
