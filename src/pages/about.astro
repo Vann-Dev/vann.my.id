@@ -148,7 +148,7 @@ const aboutPage = {
 				<ul class="m-0 mt-[clamp(1.2rem,2.4vw,1.8rem)] flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[clamp(0.875rem,1.4vw,1rem)]">
 					{socialLinks.map((social) => (
 						<li>
-							<a class="inline-block underline decoration-1 underline-offset-[0.18em]" href={social.href} rel="me" data-link-underline>{social.label}</a>
+							<a class="inline-block underline decoration-1 underline-offset-[0.18em]" href={social.href} rel="me" data-social={social.label} data-link-underline>{social.label}</a>
 						</li>
 					))}
 					<li><a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="https://cv.vann.my.id/" data-link-underline>CV</a></li>

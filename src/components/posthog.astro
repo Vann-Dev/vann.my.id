@@ -1,0 +1,31 @@
+---
+// PostHog analytics snippet with View Transitions (ClientRouter) support.
+// Uses is:inline so Astro doesn't process the script, and an initialization guard
+// so soft navigation can't re-run the init.
+---
+<script is:inline define:vars={{ apiKey: import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN, apiHost: import.meta.env.PUBLIC_POSTHOG_HOST, isDev: import.meta.env.DEV }}>
+  if (!window.__posthog_initialized) {
+    window.__posthog_initialized = true;
+    // POSTHOG_BROWSER_SNIPPET_START
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagResult reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys getNextSurveyStep onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    // POSTHOG_BROWSER_SNIPPET_END
+    // Leave the client uninitialized when the token is missing instead of passing an empty key.
+    if (apiKey && apiKey.trim()) {
+      posthog.init(apiKey, {
+        api_host: apiHost || 'https://us.i.posthog.com',
+        defaults: '2026-08-30',
+        // Track pageviews automatically during ClientRouter soft navigation
+        capture_pageview: 'history_change',
+        // Autocapture uncaught errors and unhandled promise rejections (window.onerror / unhandledrejection)
+        capture_exceptions: true,
+        // Structured logs via posthog.logger (only lines emitted explicitly through it are sent)
+        logs: {
+          serviceName: 'vannmyid-web',
+          environment: isDev ? 'development' : 'production'
+        }
+      })
+    } else if (isDev) {
+      console.error('PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PUBLIC_POSTHOG_PROJECT_TOKEN is configured')
+    }
+  }
+</script>

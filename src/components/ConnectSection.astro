@@ -54,6 +54,7 @@ import { socialLinks } from '../data/socials';
 						target={link.href.startsWith('http') ? '_blank' : undefined}
 						rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
 						aria-label={`${link.label}: ${link.handle}`}
+						data-social={link.label}
 					>
 					</a>
 				</li>

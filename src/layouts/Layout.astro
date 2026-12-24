@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import PageLoader from '../components/PageLoader.astro';
+import PostHog from '../components/posthog.astro';
 import { ClientRouter } from 'astro:transitions';
 import { jsonLdGraph, type JsonLdNode } from '../lib/seo';
 
@@ -80,6 +81,7 @@ const schema = jsonLdGraph(jsonLd);
 			}, 3000);
 		</script>
 		<ClientRouter />
+		<PostHog />
 	</head>
 	<body class="overflow-x-hidden">
 		<PageLoader />
@@ -168,6 +170,21 @@ const schema = jsonLdGraph(jsonLd);
 	let externalTransitioning = false;
 	let externalTimeline: gsap.core.Timeline | null = null;
 	let scrollProgressFrame = 0;
+
+	// Structured logs via posthog.logger. The snippet stub does not queue logger calls,
+	// so they are only sent once posthog-js has finished loading.
+	const log = (level: 'info' | 'warn', message: string, attributes: Record<string, unknown>) => {
+		const posthog = (
+			window as unknown as {
+				posthog?: {
+					logger?: Partial<
+						Record<'info' | 'warn', (message: string, attributes?: Record<string, unknown>) => void>
+					>;
+				};
+			}
+		).posthog;
+		posthog?.logger?.[level]?.(message, attributes);
+	};
 
 	const scrollProgressTo = scrollProgressBar
 		? gsap.quickTo(scrollProgressBar, 'scaleX', {
@@ -296,11 +313,18 @@ const schema = jsonLdGraph(jsonLd);
 
 	const playExternalTransition = (url: URL) => {
 		if (!externalTransition || !externalMessage || !externalDomain || !externalSignoff) {
+			log('warn', 'external transition overlay missing, navigating directly', {
+				destination_host: url.hostname,
+			});
 			window.location.assign(url.href);
 			return;
 		}
 
 		externalTransitioning = true;
+		log('info', 'external link transition started', {
+			destination_host: url.hostname,
+			page_path: window.location.pathname,
+		});
 		externalDomain.textContent = url.hostname;
 		externalDomain.dataset.externalText = url.hostname;
 
@@ -428,6 +452,59 @@ const schema = jsonLdGraph(jsonLd);
 		true,
 	);
 
+	const capture = (event: string, properties: Record<string, unknown>) => {
+		const posthog = (
+			window as unknown as {
+				posthog?: { capture: (event: string, properties?: Record<string, unknown>) => void };
+			}
+		).posthog;
+		posthog?.capture(event, properties);
+	};
+
+	document.addEventListener(
+		'click',
+		(event) => {
+			if (event.button !== 0) return;
+
+			const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+			if (!anchor) return;
+
+			const url = new URL(anchor.href, window.location.href);
+			const social = anchor.dataset.social;
+
+			if (social) {
+				capture('social_link_clicked', { platform: social, page_path: window.location.pathname });
+			} else if (url.protocol === 'mailto:') {
+				capture('contact_email_clicked', {
+					location: anchor.closest('footer') ? 'footer' : 'page_body',
+					page_path: window.location.pathname,
+				});
+			} else if (url.hostname === 'cv.vann.my.id') {
+				capture('cv_opened', {
+					source:
+						'cvQr' in anchor.dataset
+							? 'qr_code'
+							: anchor.closest('[data-cv]')
+								? 'open_cv_button'
+								: 'link',
+					page_path: window.location.pathname,
+				});
+			} else if (
+				anchor.target === '_blank' &&
+				url.origin !== window.location.origin &&
+				(window.location.pathname.startsWith('/works/') ||
+					window.location.pathname.startsWith('/experience/'))
+			) {
+				capture('project_link_clicked', {
+					destination_host: url.hostname,
+					link_label: anchor.textContent?.replace(/[↗\s]+$/, '').trim(),
+					page_path: window.location.pathname,
+				});
+			}
+		},
+		true,
+	);
+
 	const pageContent = document.querySelector<HTMLElement>('#page-content');
 
 	if (pageContent) {
@@ -512,6 +589,7 @@ const schema = jsonLdGraph(jsonLd);
 								hideLoader();
 								document.body.style.overflow = '';
 								markPageIntroDone();
+								log('info', 'page intro completed', { page_path: window.location.pathname });
 								onDone();
 							},
 						})
@@ -620,6 +698,9 @@ const schema = jsonLdGraph(jsonLd);
 			ScrollTrigger.refresh();
 			if (transitionPending) {
 				transitionPending = false;
+				log('info', 'client-side page transition completed', {
+					page_path: window.location.pathname,
+				});
 				window.requestAnimationFrame(scrollToHash);
 			}
 		};
