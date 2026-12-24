@@ -88,13 +88,15 @@ const aboutPage = {
 				<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Experience ]</h2>
 				<ul class="m-0 list-none border-t border-rule p-0">
 					{experiences.map((experience) => (
-						<li class="border-b border-rule">
-							<a class="action grid grid-cols-1 gap-x-6 gap-y-2 py-[clamp(1.1rem,2.4vw,1.6rem)] sm:grid-cols-[1fr_auto]" href={`/experience/${experience.slug}`}>
-								<span>
+						<li class="relative border-b border-rule">
+							<a class="action relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-x-6 gap-y-2 py-[clamp(1.1rem,2.4vw,1.6rem)]" href={`/experience/${experience.slug}`} data-next-link>
+								<span class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0" aria-hidden="true" data-next-fill></span>
+								<span class="relative" data-next-copy>
 									<span class="block text-[clamp(1.2rem,2.2vw,1.6rem)] font-medium leading-[1.1] tracking-[-0.02em]">{experience.role}</span>
 									<span class="mt-[0.35em] block text-[clamp(0.875rem,1.4vw,1rem)] text-muted">{experience.company} · {experience.location}</span>
 								</span>
-								<span class="tabular-nums text-[clamp(0.8125rem,1.3vw,0.9375rem)] text-muted">{experience.period}</span>
+								<span class="relative tabular-nums text-[clamp(0.8125rem,1.3vw,0.9375rem)] text-muted">{experience.period}</span>
+								<span class="arrow relative block text-[clamp(1rem,1.6vw,1.35rem)]" aria-hidden="true">→</span>
 							</a>
 						</li>
 					))}
@@ -105,13 +107,15 @@ const aboutPage = {
 				<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Selected work ]</h2>
 				<ul class="m-0 list-none border-t border-rule p-0">
 					{featuredWorks.map((work) => (
-						<li class="border-b border-rule">
-							<a class="action grid grid-cols-1 gap-x-6 gap-y-2 py-[clamp(1.1rem,2.4vw,1.6rem)] sm:grid-cols-[1fr_auto]" href={`/works/${work.id}`}>
-								<span>
+						<li class="relative border-b border-rule">
+							<a class="action relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-x-6 gap-y-2 py-[clamp(1.1rem,2.4vw,1.6rem)]" href={`/works/${work.id}`} data-next-link>
+								<span class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0" aria-hidden="true" data-next-fill></span>
+								<span class="relative" data-next-copy>
 									<span class="block text-[clamp(1.2rem,2.2vw,1.6rem)] font-medium leading-[1.1] tracking-[-0.02em]">{work.data.title}</span>
 									<span class="mt-[0.35em] block max-w-[52ch] text-[clamp(0.875rem,1.4vw,1rem)] text-muted">{work.data.summary}</span>
 								</span>
-								<span class="tabular-nums text-[clamp(0.8125rem,1.3vw,0.9375rem)] text-muted">{work.data.year}</span>
+								<span class="relative tabular-nums text-[clamp(0.8125rem,1.3vw,0.9375rem)] text-muted">{work.data.year}</span>
+								<span class="arrow relative block text-[clamp(1rem,1.6vw,1.35rem)]" aria-hidden="true">→</span>
 							</a>
 						</li>
 					))}
@@ -139,15 +143,15 @@ const aboutPage = {
 			<section class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]">
 				<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Contact ]</h2>
 				<p class="mb-0 mt-[clamp(0.8rem,1.6vw,1.2rem)] max-w-[48ch] text-[clamp(1.1rem,2vw,1.5rem)] leading-[1.3]">
-					Have a product to build or a role to fill? <a class="underline decoration-1 underline-offset-[0.18em]" href="mailto:me@vann.my.id">Say hello</a>.
+					Have a product to build or a role to fill? <a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="mailto:me@vann.my.id" data-link-underline>Say hello</a>.
 				</p>
 				<ul class="m-0 mt-[clamp(1.2rem,2.4vw,1.8rem)] flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[clamp(0.875rem,1.4vw,1rem)]">
 					{socialLinks.map((social) => (
 						<li>
-							<a class="underline decoration-1 underline-offset-[0.18em]" href={social.href} rel="me">{social.label}</a>
+							<a class="inline-block underline decoration-1 underline-offset-[0.18em]" href={social.href} rel="me" data-link-underline>{social.label}</a>
 						</li>
 					))}
-					<li><a class="underline decoration-1 underline-offset-[0.18em]" href="https://cv.vann.my.id/">CV</a></li>
+					<li><a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="https://cv.vann.my.id/" data-link-underline>CV</a></li>
 				</ul>
 			</section>
 		</article>
