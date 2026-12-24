@@ -103,14 +103,6 @@ const introLines = [
 			</Fragment>
 		))}
 	</p>
-	<span
-		class="pointer-events-none invisible absolute left-0 top-0 z-20 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[clamp(0.625rem,0.9vw,0.75rem)] uppercase leading-none tracking-[0.08em] text-paper opacity-0"
-		aria-hidden="true"
-		data-cursor-text-skip
-		data-hero-stack-label
-	>
-		TypeScript
-	</span>
 	<p
 		class="mx-auto mt-[clamp(0.9rem,2vh,1.4rem)] mb-0 text-center text-[clamp(0.6875rem,1vw,0.8125rem)] uppercase tracking-[0.08em] text-muted"
 		data-hero-drop-notice
@@ -216,13 +208,91 @@ const introLines = [
 		}
 	}
 
-	const stackLabel = heroSection.querySelector<HTMLElement>('[data-hero-stack-label]');
+	const stackTooltip = document.createElement('div');
+	stackTooltip.className = 'pointer-events-none fixed left-0 top-0 z-[55] select-none';
+	stackTooltip.setAttribute('aria-hidden', 'true');
+
+	const stackTooltipInner = document.createElement('div');
+	stackTooltipInner.className =
+		'whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[clamp(0.625rem,0.9vw,0.75rem)] uppercase leading-none tracking-[0.08em] text-paper opacity-0';
+
+	const stackTooltipText = document.createElement('span');
+	stackTooltipText.className = 'block';
+	stackTooltipInner.append(stackTooltipText);
+	stackTooltip.append(stackTooltipInner);
+	document.body.append(stackTooltip);
+	gsap.set(stackTooltipInner, { autoAlpha: 0, scale: 0.96 });
+
+	let tooltipHovering = false;
+	let tooltipX = 0;
+	let tooltipY = 0;
+
+	const positionTooltip = (clientX: number, clientY: number, immediate = false) => {
+		tooltipX = clientX;
+		tooltipY = clientY;
+
+		const width = stackTooltipInner.offsetWidth;
+		const height = stackTooltipInner.offsetHeight;
+		const x = Math.max(12, Math.min(window.innerWidth - width - 12, clientX + 16));
+		const y = Math.max(12, Math.min(window.innerHeight - height - 12, clientY + 18));
+
+		if (immediate) {
+			gsap.killTweensOf(stackTooltip);
+			gsap.set(stackTooltip, { x, y });
+			return;
+		}
+
+		gsap.to(stackTooltip, {
+			x,
+			y,
+			duration: reduceMotion ? 0 : 0.38,
+			ease: 'power3.out',
+			overwrite: true,
+		});
+	};
+
+	const setStackTooltipText = (name: string, animate: boolean) => {
+		if (!name) return;
+
+		const update = () => {
+			stackTooltipText.textContent = name;
+			if (tooltipHovering) positionTooltip(tooltipX, tooltipY);
+		};
+
+		if (!animate) {
+			update();
+			return;
+		}
+
+		gsap.killTweensOf(stackTooltipText);
+		gsap.to(stackTooltipText, {
+			y: -4,
+			autoAlpha: 0,
+			duration: reduceMotion ? 0 : 0.12,
+			ease: 'power2.in',
+			overwrite: true,
+			onComplete: () => {
+				update();
+				gsap.fromTo(
+					stackTooltipText,
+					{ y: 4, autoAlpha: 0 },
+					{
+						y: 0,
+						autoAlpha: 1,
+						duration: reduceMotion ? 0 : 0.18,
+						ease: 'power2.out',
+						overwrite: true,
+					},
+				);
+			},
+		});
+	};
 
 	if (frame) {
 		const layers = Array.from(frame.querySelectorAll<HTMLElement>('.hero-flip-image'));
 
 		frame.dataset.activeStack = layers[0]?.dataset.stackName ?? '';
-		if (stackLabel) stackLabel.textContent = frame.dataset.activeStack;
+		setStackTooltipText(frame.dataset.activeStack ?? '', false);
 
 		if (layers.length > 1) {
 			gsap.set(layers, { autoAlpha: 0, scale: 0.92 });
@@ -245,7 +315,7 @@ const introLines = [
 								gsap.set(outgoing, { autoAlpha: 0, scale: 0.92 });
 								active = next;
 								frame.dataset.activeStack = incoming.dataset.stackName ?? '';
-								if (stackLabel) stackLabel.textContent = frame.dataset.activeStack;
+								setStackTooltipText(frame.dataset.activeStack ?? '', tooltipHovering);
 								if (heroSection.isConnected) flipCall = gsap.delayedCall(3, advance);
 							},
 						})
@@ -261,34 +331,14 @@ const introLines = [
 		}
 	}
 
-	if (frame && stackLabel) {
-		const toX = gsap.quickTo(stackLabel, 'x', {
-			duration: reduceMotion ? 0 : 0.35,
-			ease: 'power3.out',
-		});
-		const toY = gsap.quickTo(stackLabel, 'y', {
-			duration: reduceMotion ? 0 : 0.35,
-			ease: 'power3.out',
-		});
-
-		gsap.set(stackLabel, { autoAlpha: 0, scale: 0.96 });
-
-		const positionFor = (event: PointerEvent) => {
-			const rect = heroSection.getBoundingClientRect();
-
-			return {
-				x: event.clientX - rect.left + 14,
-				y: event.clientY - rect.top + 18,
-			};
-		};
-
+	if (frame) {
 		const enter = (event: PointerEvent) => {
 			if (event.pointerType === 'touch') return;
 
-			const position = positionFor(event);
-			stackLabel.textContent = frame.dataset.activeStack ?? '';
-			gsap.set(stackLabel, { x: position.x, y: position.y });
-			gsap.to(stackLabel, {
+			setStackTooltipText(frame.dataset.activeStack ?? '', false);
+			tooltipHovering = true;
+			positionTooltip(event.clientX, event.clientY, true);
+			gsap.to(stackTooltipInner, {
 				autoAlpha: 1,
 				scale: 1,
 				duration: reduceMotion ? 0 : 0.22,
@@ -300,13 +350,12 @@ const introLines = [
 		const follow = (event: PointerEvent) => {
 			if (event.pointerType === 'touch') return;
 
-			const position = positionFor(event);
-			toX(position.x);
-			toY(position.y);
+			positionTooltip(event.clientX, event.clientY);
 		};
 
 		const leave = () => {
-			gsap.to(stackLabel, {
+			tooltipHovering = false;
+			gsap.to(stackTooltipInner, {
 				autoAlpha: 0,
 				scale: 0.96,
 				duration: reduceMotion ? 0 : 0.18,
@@ -766,7 +815,10 @@ const introLines = [
 			extraCleanups.forEach((fn) => fn());
 			gsap.killTweensOf(heroSection);
 			if (dropNotice) gsap.killTweensOf(dropNotice);
-			if (stackLabel) gsap.killTweensOf(stackLabel);
+			gsap.killTweensOf(stackTooltip);
+			gsap.killTweensOf(stackTooltipInner);
+			gsap.killTweensOf(stackTooltipText);
+			stackTooltip.remove();
 		};
 	}
 

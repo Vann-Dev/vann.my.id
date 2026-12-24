@@ -33,12 +33,20 @@
 @layer base {
 	html {
 		-webkit-text-size-adjust: 100%;
+		scrollbar-width: none;
 	}
 
 	body {
 		@apply bg-paper text-ink font-sans antialiased;
 		margin: 0;
 		text-rendering: optimizeLegibility;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	html::-webkit-scrollbar,
+	body::-webkit-scrollbar {
+		display: none;
 	}
 
 	::selection {

@@ -31,6 +31,14 @@ const {
 	<body class="overflow-x-hidden">
 		<PageLoader />
 		<div
+			id="scroll-progress"
+			class="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[2px]"
+			aria-hidden="true"
+			transition:persist="scroll-progress"
+		>
+			<div class="h-full w-full origin-left bg-ink opacity-0" data-scroll-progress-bar></div>
+		</div>
+		<div
 			id="page-transition"
 			class="pointer-events-none invisible fixed inset-0 z-[60] bg-paper opacity-0"
 			aria-hidden="true"
@@ -96,6 +104,7 @@ const {
 	const loaderCount = loader?.querySelector<HTMLElement>('.page-loader-count');
 	const loaderBar = loader?.querySelector<HTMLElement>('.page-loader-bar');
 	const transitionCurtain = document.querySelector<HTMLElement>('#page-transition');
+	const scrollProgressBar = document.querySelector<HTMLElement>('[data-scroll-progress-bar]');
 	const externalTransition = document.querySelector<HTMLElement>('#external-transition');
 	const externalMessage = document.querySelector<HTMLElement>('[data-external-message]');
 	const externalDomain = document.querySelector<HTMLElement>('[data-external-domain]');
@@ -105,6 +114,39 @@ const {
 	let transitionPending = false;
 	let externalTransitioning = false;
 	let externalTimeline: gsap.core.Timeline | null = null;
+	let scrollProgressFrame = 0;
+
+	const scrollProgressTo = scrollProgressBar
+		? gsap.quickTo(scrollProgressBar, 'scaleX', {
+				duration: reduceMotion ? 0 : 0.28,
+				ease: 'power3.out',
+			})
+		: null;
+
+	const updateScrollProgress = () => {
+		scrollProgressFrame = 0;
+		if (!scrollProgressBar || !scrollProgressTo) return;
+
+		const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+		const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+
+		scrollProgressTo(progress);
+	};
+
+	const scheduleScrollProgress = () => {
+		if (scrollProgressFrame) return;
+		scrollProgressFrame = window.requestAnimationFrame(updateScrollProgress);
+	};
+
+	if (scrollProgressBar) {
+		gsap.set(scrollProgressBar, { scaleX: 0, autoAlpha: 1 });
+		scheduleScrollProgress();
+		window.addEventListener('scroll', scheduleScrollProgress, { passive: true });
+		window.addEventListener('resize', scheduleScrollProgress, { passive: true });
+		window.addEventListener('load', scheduleScrollProgress);
+		document.addEventListener('astro:after-swap', scheduleScrollProgress);
+		document.addEventListener('astro:page-load', scheduleScrollProgress);
+	}
 
 	function setupSmoother() {
 		if (reduceMotion || smoother) return;
