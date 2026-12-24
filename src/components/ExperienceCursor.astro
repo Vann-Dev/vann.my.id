@@ -12,8 +12,12 @@ const { image } = Astro.props;
 		data-experience-follow-frame
 	>
 		<img
-			src={image}
+			data-src={image}
 			alt=""
+			width="600"
+			height="450"
+			decoding="async"
+			fetchpriority="low"
 			class="block aspect-[4/3] w-[clamp(13rem,20vw,19rem)] object-cover"
 			data-experience-follow-image
 		/>

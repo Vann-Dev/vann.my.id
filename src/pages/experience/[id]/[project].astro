@@ -278,6 +278,7 @@ const pageTitle = `${project.title} — ${experience.company}`;
 					gsap.from(section, {
 						y: 28,
 						autoAlpha: 0,
+						immediateRender: false,
 						duration: 0.8,
 						ease: 'power3.out',
 						scrollTrigger: {

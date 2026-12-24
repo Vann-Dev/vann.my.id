@@ -249,6 +249,7 @@ const cvUrl = 'https://cv.vann.my.id';
 				gsap.from(section.querySelectorAll('[data-cv-intro]'), {
 					y: 18,
 					autoAlpha: 0,
+					immediateRender: false,
 					duration: 0.72,
 					ease: 'power3.out',
 					stagger: 0.07,
@@ -263,6 +264,7 @@ const cvUrl = 'https://cv.vann.my.id';
 					y: 28,
 					rotation: -2,
 					autoAlpha: 0,
+					immediateRender: false,
 					duration: 0.85,
 					ease: 'power3.out',
 					scrollTrigger: {

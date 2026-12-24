@@ -24,7 +24,8 @@ const cubeFaces = [
 			>
 				<span class="tabular-nums text-[clamp(0.8125rem,1.2vw,1rem)] text-muted">{work.data.year}</span>
 				<span class="flex flex-wrap items-baseline justify-self-start gap-x-3 gap-y-1">
-					<span class="relative inline-block whitespace-nowrap align-baseline [perspective:700px]">
+					<span class="sr-only">{work.data.title}</span>
+					<span class="relative inline-block whitespace-nowrap align-baseline [perspective:700px]" aria-hidden="true">
 						<span class="block text-[clamp(1.125rem,2vw,1.75rem)] font-medium leading-none tracking-[-0.02em] opacity-0">{work.data.title}</span>
 						<span
 							class="absolute left-0 top-1/2 block h-[1em] w-full -translate-y-1/2 text-[clamp(1.125rem,2vw,1.75rem)] leading-none [transform-style:preserve-3d]"

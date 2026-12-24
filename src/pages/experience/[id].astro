@@ -275,6 +275,7 @@ const pageTitle = `${role} at ${company}`;
 						gsap.from(section, {
 							y: 24,
 							autoAlpha: 0,
+							immediateRender: false,
 							duration: 0.75,
 							ease: 'power3.out',
 							scrollTrigger: {
