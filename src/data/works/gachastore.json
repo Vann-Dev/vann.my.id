@@ -5,7 +5,7 @@
 	"featured": true,
 	"order": 1,
 	"summary": "An automated B2C marketplace with more than 7,200 successful transactions and a 97% success rate.",
-	"role": "Independent full-stack development",
+	"role": "Independent software engineering",
 	"stack": ["REST APIs", "Webhooks", "Web scraping", "PostgreSQL", "Redis"],
 	"description": [
 		"GachaStore is an automated B2C marketplace that processes orders end to end in around one minute. It has handled more than 7,200 successful transactions with a 97% success rate.",

@@ -5,7 +5,7 @@
 	"featured": true,
 	"order": 2,
 	"summary": "A real-time virtual photobooth with low-latency video and customisable group frames.",
-	"role": "Independent full-stack development",
+	"role": "Independent software engineering",
 	"stack": ["Go", "WebSocket", "WebRTC", "Redis", "AWS S3"],
 	"description": [
 		"Snapldr lets remote groups join a shared virtual photobooth, take photos together, and keep the result in a customisable frame.",

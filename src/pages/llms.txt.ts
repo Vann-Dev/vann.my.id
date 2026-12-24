@@ -9,7 +9,7 @@ export const GET: APIRoute = async () => {
 	const lines: string[] = [
 		'# Stevan Vincent',
 		'',
-		'> Stevan Vincent is a full-stack developer and AI engineer based in BSD, Tangerang Selatan, Indonesia. He builds web products with React, TypeScript, Go, Laravel and PostgreSQL, and ships AI features such as ParleyAi.',
+		'> Stevan Vincent is a software engineer based in BSD, Tangerang Selatan, Indonesia. He builds web products with React, TypeScript, Go, Laravel and PostgreSQL, and ships AI features such as ParleyAi.',
 		'',
 		'This site is the personal portfolio of Stevan Vincent (GitHub: Vann-Dev). It documents seven independent projects built between 2024 and 2026 and two professional roles.',
 		'',

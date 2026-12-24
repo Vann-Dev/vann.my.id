@@ -19,9 +19,9 @@ export function personSchema(): JsonLdNode {
 		alternateName: ['Vann', 'Vann-Dev'],
 		url: `${SITE_URL}/`,
 		email: 'mailto:me@vann.my.id',
-		jobTitle: 'Full-Stack Developer & AI Engineer',
+		jobTitle: 'Software Engineer',
 		description:
-			'Full-stack developer and AI engineer based in BSD, Tangerang Selatan, Indonesia. Builds React, TypeScript and Go products and ships AI features for real business workflows.',
+			'Software engineer based in BSD, Tangerang Selatan, Indonesia. Builds React, TypeScript and Go products and ships AI features for real business workflows.',
 		address: {
 			'@type': 'PostalAddress',
 			addressLocality: 'Tangerang Selatan',

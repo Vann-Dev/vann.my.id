@@ -6,7 +6,7 @@
 	"archived": true,
 	"order": 3,
 	"summary": "A self-hosted PaaS with more than 30 one-click apps and deployment in under a minute.",
-	"role": "Independent full-stack development",
+	"role": "Independent software engineering",
 	"stack": ["Docker", "Portainer", "Traefik", "VPS", "LemonSqueezy"],
 	"description": [
 		"Helx is a Heroku-style platform I built and operate independently. It offers more than 30 ready-to-use applications, each deployable in under a minute.",

@@ -6,7 +6,7 @@
 	"archived": true,
 	"order": 5,
 	"summary": "A WordPress hosting platform that provisions a new site in under two minutes.",
-	"role": "Independent full-stack development",
+	"role": "Independent software engineering",
 	"stack": ["Next.js", "Prisma ORM", "PostgreSQL", "Supabase", "Docker", "GitHub Actions"],
 	"description": [
 		"WebKreatif lets users launch and manage WordPress hosting without manual setup. A Docker-based provisioning flow creates a new site in less than two minutes.",
