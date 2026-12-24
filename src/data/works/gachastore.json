@@ -15,5 +15,10 @@
 		"/images/gachastore-statistic.webp",
 		"/images/gachastore-transactions.webp"
 	],
-	"links": []
+	"links": [
+		{
+			"label": "Visit store",
+			"href": "https://www.vcgamers.com/s/gachastore"
+		}
+	]
 }
