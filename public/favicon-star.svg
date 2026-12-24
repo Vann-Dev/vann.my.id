@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+	<g class="mark" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(9 64 64)">
+		<path d="M64 64V14" transform="rotate(0 64 64)" />
+		<path d="M64 64V26" transform="rotate(36 64 64)" />
+		<path d="M64 64V14" transform="rotate(72 64 64)" />
+		<path d="M64 64V26" transform="rotate(108 64 64)" />
+		<path d="M64 64V14" transform="rotate(144 64 64)" />
+		<path d="M64 64V26" transform="rotate(180 64 64)" />
+		<path d="M64 64V14" transform="rotate(216 64 64)" />
+		<path d="M64 64V26" transform="rotate(252 64 64)" />
+		<path d="M64 64V14" transform="rotate(288 64 64)" />
+		<path d="M64 64V26" transform="rotate(324 64 64)" />
+	</g>
+	<circle cx="64" cy="64" r="8" class="core" />
+	<style>
+		.mark,
+		.core {
+			stroke: #101010;
+			fill: #101010;
+		}
+
+		.mark {
+			fill: none;
+		}
+
+		@media (prefers-color-scheme: dark) {
+			.mark,
+			.core {
+				stroke: #ffffff;
+				fill: #ffffff;
+			}
+
+			.mark {
+				fill: none;
+			}
+		}
+	</style>
+</svg>
