@@ -7,8 +7,17 @@ const { base = '' } = Astro.props;
 ---
 
 <header class="shell grid grid-cols-[1fr_auto] items-center gap-y-4 pt-4 text-[0.8125rem] md:grid-cols-[1fr_auto_1fr] md:gap-y-0 md:pt-5 md:text-[0.9375rem]">
-	<a class="wordmark relative justify-self-start" href="/" aria-label="©StevanVincent, home">
-		©StevanVincent
+	<a class="wordmark relative inline-flex justify-self-start" href="/" aria-label="Stevan Vincent, home">
+		<img
+			src="/favicon-star.svg"
+			alt=""
+			width="20"
+			height="20"
+			loading="eager"
+			decoding="async"
+			aria-hidden="true"
+			class="block size-[1.1rem] md:size-[1.25rem]"
+		/>
 		<span class="link-line absolute inset-x-0 -bottom-0.5 block h-px origin-left scale-x-0 bg-current"></span>
 	</a>
 
