@@ -1,8 +1,19 @@
 ---
 const heroImages = [
-	{ src: '/images/hero-1.jpg' },
-	{ src: '/images/hero-2.jpg' },
-	{ src: '/images/hero-3.jpg' },
+	{ src: '/images/stack/typescript.svg', name: 'TypeScript' },
+	{ src: '/images/stack/react.svg', name: 'React' },
+	{ src: '/images/stack/nextdotjs.svg', name: 'Next.js' },
+	{ src: '/images/stack/go.svg', name: 'Go' },
+	{ src: '/images/stack/laravel.svg', name: 'Laravel' },
+	{ src: '/images/stack/tailwindcss.svg', name: 'Tailwind CSS' },
+	{ src: '/images/stack/prisma.svg', name: 'Prisma' },
+	{ src: '/images/stack/docker.svg', name: 'Docker' },
+	{ src: '/images/stack/postgresql.svg', name: 'PostgreSQL' },
+	{ src: '/images/stack/redis.svg', name: 'Redis' },
+	{ src: '/images/stack/firebase.svg', name: 'Firebase' },
+	{ src: '/images/stack/githubactions.svg', name: 'GitHub Actions' },
+	{ src: '/images/stack/cloudflare.svg', name: 'Cloudflare' },
+	{ src: '/images/stack/codex.svg', name: 'Codex' },
 ];
 
 const introLines = [
@@ -45,7 +56,8 @@ const introLines = [
 					height="900"
 					loading={index === 0 ? 'eager' : 'lazy'}
 					decoding="async"
-					class="hero-flip-image absolute inset-0 h-full w-full object-cover"
+					class="hero-flip-image absolute inset-0 h-full w-full object-contain p-[16%]"
+					data-stack-name={image.name}
 				/>
 			))}
 		</span>
@@ -91,6 +103,14 @@ const introLines = [
 			</Fragment>
 		))}
 	</p>
+	<span
+		class="pointer-events-none invisible absolute left-0 top-0 z-20 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[clamp(0.625rem,0.9vw,0.75rem)] uppercase leading-none tracking-[0.08em] text-paper opacity-0"
+		aria-hidden="true"
+		data-cursor-text-skip
+		data-hero-stack-label
+	>
+		TypeScript
+	</span>
 	<p
 		class="mx-auto mt-[clamp(0.9rem,2vh,1.4rem)] mb-0 text-center text-[clamp(0.6875rem,1vw,0.8125rem)] uppercase tracking-[0.08em] text-muted"
 		data-hero-drop-notice
@@ -196,8 +216,13 @@ const introLines = [
 		}
 	}
 
+	const stackLabel = heroSection.querySelector<HTMLElement>('[data-hero-stack-label]');
+
 	if (frame) {
 		const layers = Array.from(frame.querySelectorAll<HTMLElement>('.hero-flip-image'));
+
+		frame.dataset.activeStack = layers[0]?.dataset.stackName ?? '';
+		if (stackLabel) stackLabel.textContent = frame.dataset.activeStack;
 
 		if (layers.length > 1) {
 			gsap.set(layers, { autoAlpha: 0, scale: 0.92 });
@@ -219,6 +244,8 @@ const introLines = [
 							onComplete: () => {
 								gsap.set(outgoing, { autoAlpha: 0, scale: 0.92 });
 								active = next;
+								frame.dataset.activeStack = incoming.dataset.stackName ?? '';
+								if (stackLabel) stackLabel.textContent = frame.dataset.activeStack;
 								if (heroSection.isConnected) flipCall = gsap.delayedCall(3, advance);
 							},
 						})
@@ -232,6 +259,65 @@ const introLines = [
 				});
 			}
 		}
+	}
+
+	if (frame && stackLabel) {
+		const toX = gsap.quickTo(stackLabel, 'x', {
+			duration: reduceMotion ? 0 : 0.35,
+			ease: 'power3.out',
+		});
+		const toY = gsap.quickTo(stackLabel, 'y', {
+			duration: reduceMotion ? 0 : 0.35,
+			ease: 'power3.out',
+		});
+
+		gsap.set(stackLabel, { autoAlpha: 0, scale: 0.96 });
+
+		const positionFor = (event: PointerEvent) => {
+			const rect = heroSection.getBoundingClientRect();
+
+			return {
+				x: event.clientX - rect.left + 14,
+				y: event.clientY - rect.top + 18,
+			};
+		};
+
+		const enter = (event: PointerEvent) => {
+			if (event.pointerType === 'touch') return;
+
+			const position = positionFor(event);
+			stackLabel.textContent = frame.dataset.activeStack ?? '';
+			gsap.set(stackLabel, { x: position.x, y: position.y });
+			gsap.to(stackLabel, {
+				autoAlpha: 1,
+				scale: 1,
+				duration: reduceMotion ? 0 : 0.22,
+				ease: 'power2.out',
+				overwrite: true,
+			});
+		};
+
+		const follow = (event: PointerEvent) => {
+			if (event.pointerType === 'touch') return;
+
+			const position = positionFor(event);
+			toX(position.x);
+			toY(position.y);
+		};
+
+		const leave = () => {
+			gsap.to(stackLabel, {
+				autoAlpha: 0,
+				scale: 0.96,
+				duration: reduceMotion ? 0 : 0.18,
+				ease: 'power2.out',
+				overwrite: true,
+			});
+		};
+
+		frame.addEventListener('pointerenter', enter, { signal: controller.signal });
+		frame.addEventListener('pointermove', follow, { signal: controller.signal });
+		frame.addEventListener('pointerleave', leave, { signal: controller.signal });
 	}
 
 	const drop = heroSection.querySelector<HTMLElement>('[data-hero-drop]');
@@ -680,6 +766,7 @@ const introLines = [
 			extraCleanups.forEach((fn) => fn());
 			gsap.killTweensOf(heroSection);
 			if (dropNotice) gsap.killTweensOf(dropNotice);
+			if (stackLabel) gsap.killTweensOf(stackLabel);
 		};
 	}
 
