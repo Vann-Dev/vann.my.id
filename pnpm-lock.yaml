@@ -10,10 +10,13 @@ importers:
     dependencies:
       '@astrojs/react':
         specifier: ^7.1.9
-        version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+        version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/sitemap':
+        specifier: ^3.7.8
+        version: 3.7.8
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.3.5(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -22,7 +25,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       astro:
         specifier: ^7.4.14
-        version: 7.4.14(jiti@2.7.0)(yaml@2.9.1)
+        version: 7.4.14(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       gsap:
         specifier: ^3.15.1
         version: 3.15.1
@@ -142,6 +145,9 @@ packages:
 
   '@astrojs/runtime@0.1.3':
     resolution: {integrity: sha512-fbWItJuF8vFFFqTe3Dko7NoEFVm9ixl3w69/Dgp0yZ8TMIsW487/H/RLXEtcD4EEt9C0oNYPRnQoxDHYSpZu0g==}
+
+  '@astrojs/sitemap@3.7.8':
+    resolution: {integrity: sha512-lr8eMIai3zuuLKhDMFsiCyw7TzE4yZnoVD75Y8rXRCADeRepu+vVYFHCjFWLy0W2CYHoGALjgHHANCme/9QU0A==}
 
   '@astrojs/telemetry@3.4.2':
     resolution: {integrity: sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA==}
@@ -695,6 +701,9 @@ packages:
   '@types/nlcst@2.0.3':
     resolution: {integrity: sha512-vSYNSDe6Ix3q+6Z7ri9lyWqgGhJTmzRjZRqyq15N0Z/1/UnVsno9G/N40NBijoYx2seFDIl0+B2mgAb9mezUCA==}
 
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
     peerDependencies:
@@ -702,6 +711,9 @@ packages:
 
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+
+  '@types/sax@1.2.7':
+    resolution: {integrity: sha512-rO73L89PJxeYM3s3pPPjiPgVVcymqU490g0YO5n5By0k2Erzj6tay/4lr1CHAAU4JyOWd1rpQ8bCf6cZfHU96A==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
@@ -1236,6 +1248,11 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
+  sitemap@10.0.0:
+    resolution: {integrity: sha512-KSjl4H4KBEnGX5KXgzInPAycdOFhwLar0EmksDcYn6NqW2O+zLiMGeV2THE6tpuv3LCVdv+6xsSo2SWLGaBDKw==}
+    engines: {node: '>=22.22.1', npm: '>=10.8.2'}
+    hasBin: true
+
   smol-toml@1.9.1:
     resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
@@ -1300,6 +1317,9 @@ packages:
 
   uncrypto@0.1.3:
     resolution: {integrity: sha512-Ql87qFHB3s/De2ClA9e0gsnS6zXG27SkTiSJwjCc9MebbfapQfuPzumMIUMi38ezPZVNFcHI9sUIepeQfw8J8Q==}
+
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   undici@8.14.1:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
@@ -1542,13 +1562,13 @@ snapshots:
     dependencies:
       prismjs: 1.30.0
 
-  '@astrojs/react-renderer@0.1.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/react-renderer@0.1.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
       '@astrojs/runtime': 0.1.3
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
-      '@vitejs/plugin-react': 6.3.1(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+      '@vitejs/plugin-react': 6.3.1(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       entities: 9.0.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -1559,13 +1579,13 @@ snapshots:
       - oxc-transform-react
       - vite
 
-  '@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/react@7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
-      '@astrojs/react-renderer': 0.1.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/react-renderer': 0.1.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
-      '@vitejs/plugin-react': 6.3.1(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+      '@vitejs/plugin-react': 6.3.1(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
@@ -1578,6 +1598,11 @@ snapshots:
       '@oslojs/encoding': 1.1.0
       clsx: 2.1.1
 
+  '@astrojs/sitemap@3.7.8':
+    dependencies:
+      sitemap: 10.0.0
+      zod: 4.6.7
+
   '@astrojs/telemetry@3.4.2':
     dependencies:
       ci-info: 4.5.0
@@ -1585,7 +1610,7 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vite-plugin-astro@0.1.4(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.4(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.3
@@ -1595,7 +1620,7 @@ snapshots:
       magic-string: 1.4.5
       rolldown: 1.3.4
       smol-toml: 1.9.1
-      vite: 8.4.1(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       zod: 4.6.7
 
   '@babel/helper-string-parser@7.29.17': {}
@@ -1994,12 +2019,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.1(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -2024,6 +2049,10 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
 
+  '@types/node@26.6.12':
+    dependencies:
+      undici-types: 8.9.0
+
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:
       '@types/react': 19.3.3
@@ -2032,14 +2061,18 @@ snapshots:
     dependencies:
       csstype: 3.2.4
 
+  '@types/sax@1.2.7':
+    dependencies:
+      '@types/node': 26.6.12
+
   '@types/unist@3.0.3': {}
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.1(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   am-i-vibing@0.5.0:
     dependencies:
@@ -2052,14 +2085,14 @@ snapshots:
 
   aria-query@5.3.2: {}
 
-  astro@7.4.14(jiti@2.7.0)(yaml@2.9.1):
+  astro@7.4.14(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.3
       '@astrojs/markdown-satteri': 0.4.10
       '@astrojs/runtime': 0.1.3
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.4(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.4(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0
@@ -2102,12 +2135,12 @@ snapshots:
       unifont: 1.0.3
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.4.1(jiti@2.7.0)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1))
+      vite: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
-      sharp: 0.35.6
+      sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -2575,7 +2608,7 @@ snapshots:
   semver@7.8.6:
     optional: true
 
-  sharp@0.35.6:
+  sharp@0.35.6(@types/node@26.6.12):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -2606,6 +2639,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.6
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
+      '@types/node': 26.6.12
     optional: true
 
   shiki@4.6.0:
@@ -2620,6 +2654,12 @@ snapshots:
       '@types/hast': 3.0.5
 
   sisteransi@2.0.1: {}
+
+  sitemap@10.0.0:
+    dependencies:
+      '@types/node': 26.6.12
+      '@types/sax': 1.2.7
+      sax: 1.6.1
 
   smol-toml@1.9.1: {}
 
@@ -2673,6 +2713,8 @@ snapshots:
   ultrahtml@1.7.0: {}
 
   uncrypto@0.1.3: {}
+
+  undici-types@8.9.0: {}
 
   undici@8.14.1: {}
 
@@ -2739,7 +2781,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@8.4.1(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2747,14 +2789,15 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitefu@1.1.4(vite@8.4.1(jiti@2.7.0)(yaml@2.9.1)):
+  vitefu@1.1.4(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.4.1(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   xxhash-wasm@1.1.0: {}
 

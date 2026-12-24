@@ -4,6 +4,7 @@ import MobileMenu from '../../components/MobileMenu.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { getWorks, type Work } from '../../lib/works';
+import { absoluteUrl, breadcrumbSchema, workSchema } from '../../lib/seo';
 
 export async function getStaticPaths() {
 	const works = await getWorks();
@@ -25,11 +26,21 @@ interface Props {
 const { work, next } = Astro.props;
 const { title, year, image, summary, role, stack, description, gallery, links, archived } = work.data;
 const hasDetails = Boolean(summary || role || stack.length > 0 || description.length > 0);
+const url = absoluteUrl(`/works/${work.id}`);
+const pageDescription = summary ?? `${title}, a project by Stevan Vincent.`;
 ---
 
 <Layout
-	title={`${title} — Works — Stevan Vincent`}
-	description={summary ?? `${title}, a project by Stevan Vincent.`}
+	title={`${title} — Case Study — Stevan Vincent`}
+	description={pageDescription}
+	jsonLd={[
+		workSchema(work, url),
+		breadcrumbSchema([
+			{ name: 'Home', url: absoluteUrl('/') },
+			{ name: 'Projects', url: absoluteUrl('/works') },
+			{ name: title },
+		]),
+	]}
 >
 	<SiteHeader base="/" />
 
@@ -170,9 +181,9 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 				</nav>
 			)}
 		</article>
-
-		<SiteFooter />
 	</main>
+
+	<SiteFooter />
 </Layout>
 
 <MobileMenu slot="overlay" base="/" />

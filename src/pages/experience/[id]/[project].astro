@@ -4,6 +4,7 @@ import MobileMenu from '../../../components/MobileMenu.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import { experiences, type Experience, type ExperienceProject } from '../../../data/experience';
+import { absoluteUrl, breadcrumbSchema, projectPageSchema } from '../../../lib/seo';
 
 export function getStaticPaths() {
 	return experiences.flatMap((experience) =>
@@ -37,12 +38,22 @@ const projectMeta = [
 	{ label: '[ Company ]', value: experience.company },
 	{ label: '[ Stack ]', value: project.stack.join(', ') },
 ];
+const url = absoluteUrl(`/experience/${experience.slug}/${project.slug}`);
+const pageTitle = `${project.title} — ${experience.company}`;
 
 ---
 
 <Layout
-	title={`${project.title} — ${experience.company} — Stevan Vincent`}
+	title={pageTitle}
 	description={project.summary}
+	jsonLd={[
+		projectPageSchema(experience, project, url),
+		breadcrumbSchema([
+			{ name: 'Home', url: absoluteUrl('/') },
+			{ name: `${experience.role} at ${experience.company}`, url: absoluteUrl(`/experience/${experience.slug}`) },
+			{ name: project.title },
+		]),
+	]}
 >
 	<SiteHeader base="/" />
 
@@ -217,9 +228,9 @@ const projectMeta = [
 				</nav>
 			)}
 		</article>
-
-		<SiteFooter />
 	</main>
+
+	<SiteFooter />
 </Layout>
 
 <MobileMenu slot="overlay" base="/" />

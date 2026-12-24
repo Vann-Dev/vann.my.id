@@ -1,0 +1,66 @@
+import type { APIRoute } from 'astro';
+import { getWorks } from '../lib/works';
+import { experiences } from '../data/experience';
+import { socialLinks } from '../data/socials';
+import { absoluteUrl } from '../lib/seo';
+
+export const GET: APIRoute = async () => {
+	const works = await getWorks();
+	const lines: string[] = [
+		'# Stevan Vincent',
+		'',
+		'> Stevan Vincent is a full-stack developer and AI engineer based in BSD, Tangerang Selatan, Indonesia. He builds web products with React, TypeScript, Go, Laravel and PostgreSQL, and ships AI features such as ParleyAi.',
+		'',
+		'This site is the personal portfolio of Stevan Vincent (GitHub: Vann-Dev). It documents seven independent projects built between 2024 and 2026 and two professional roles.',
+		'',
+		'## About',
+		'',
+		`- [Home](${absoluteUrl('/')}): Who Stevan is, what he builds, current role, CV and contact.`,
+		'- [Curriculum vitae](https://cv.vann.my.id/): Full role history, skills and education.',
+		'',
+		'## Selected work',
+		'',
+	];
+
+	for (const work of works) {
+		const summary = work.data.summary ?? `${work.data.title}, a project by Stevan Vincent.`;
+		lines.push(
+			`- [${work.data.title}](${absoluteUrl(`/works/${work.id}`)}): ${summary} (${work.data.year})`,
+		);
+	}
+
+	lines.push('', '## All work', '', `- [Works index](${absoluteUrl('/works')}): All seven projects, 2024–2026.`, '');
+	lines.push('## Experience', '');
+
+	for (const experience of experiences) {
+		lines.push(
+			`- [${experience.role} at ${experience.company}](${absoluteUrl(`/experience/${experience.slug}`)}): ${experience.period}, ${experience.location}. ${experience.summary}`,
+		);
+	}
+
+	lines.push('', '## Experience projects', '');
+
+	for (const experience of experiences) {
+		for (const project of experience.projects) {
+			lines.push(
+				`- [${project.title}](${absoluteUrl(`/experience/${experience.slug}/${project.slug}`)}): ${project.summary}`,
+			);
+		}
+	}
+
+	lines.push('', '## Contact and profiles', '');
+
+	for (const social of socialLinks) {
+		lines.push(`- [${social.label}](${social.href}): ${social.handle}`);
+	}
+
+	lines.push('', '## Optional', '');
+	lines.push(`- [Sitemap](${absoluteUrl('/sitemap-index.xml')}): XML sitemap of every page.`);
+	lines.push('');
+
+	return new Response(lines.join('\n'), {
+		headers: {
+			'Content-Type': 'text/plain; charset=utf-8',
+		},
+	});
+};

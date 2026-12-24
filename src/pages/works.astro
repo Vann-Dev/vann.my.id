@@ -6,20 +6,25 @@ import SiteFooter from '../components/SiteFooter.astro';
 import WorkList from '../components/WorkList.astro';
 import WorkCursor from '../components/WorkCursor.astro';
 import { getWorks } from '../lib/works';
+import { absoluteUrl, collectionPageSchema } from '../lib/seo';
 
 const works = await getWorks();
+const pageTitle = 'Projects — Stevan Vincent, Full-Stack Developer';
+const pageDescription =
+	'Selected product work by Stevan Vincent: GachaStore, Snapldr, Helx, ParleyAi and more, with stack, role and measurable results.';
 ---
 
 <Layout
-	title="Works — Stevan Vincent"
-	description="Projects by Stevan Vincent, full-stack developer and AI engineer based in BSD, Tangerang Selatan."
+	title={pageTitle}
+	description={pageDescription}
+	jsonLd={[collectionPageSchema(works, absoluteUrl('/works'))]}
 >
 	<SiteHeader base="/" />
 
 	<main data-page="works">
 		<section class="works shell mt-[clamp(3.5rem,9.6vw,8rem)]" id="work">
 			<div class="mb-[clamp(1.4rem,3vw,2.15rem)] flex items-baseline justify-between gap-6">
-				<h2 class="works-title m-0 text-[clamp(2rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.035em]">All works</h2>
+				<h1 class="works-title m-0 text-[clamp(2rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.035em]">All works</h1>
 				<a
 					class="action hidden items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)] min-[480px]:inline-flex"
 					href="/"
@@ -32,9 +37,9 @@ const works = await getWorks();
 
 			<WorkList works={works} />
 		</section>
-
-		<SiteFooter />
 	</main>
+
+	<SiteFooter />
 </Layout>
 
 <MobileMenu slot="overlay" base="/" />

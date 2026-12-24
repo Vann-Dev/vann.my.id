@@ -5,6 +5,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import ExperienceCursor from '../../components/ExperienceCursor.astro';
 import { experiences, type Experience } from '../../data/experience';
+import { absoluteUrl, breadcrumbSchema, experiencePageSchema } from '../../lib/seo';
 
 export function getStaticPaths() {
 	return experiences.map((experience, index) => ({
@@ -24,11 +25,21 @@ interface Props {
 const { experience, next } = Astro.props;
 const { role, company, logo, period, location, summary, tags, description, projects, links } = experience;
 const hasLinks = links.length > 0;
+const url = absoluteUrl(`/experience/${experience.slug}`);
+const pageTitle = `${role} at ${company}`;
 ---
 
 <Layout
-	title={`${role} at ${company} — Experience — Stevan Vincent`}
+	title={pageTitle}
 	description={summary}
+	jsonLd={[
+		experiencePageSchema(experience, url),
+		breadcrumbSchema([
+			{ name: 'Home', url: absoluteUrl('/') },
+			{ name: 'Experience', url: absoluteUrl('/#experience') },
+			{ name: `${role} at ${company}` },
+		]),
+	]}
 >
 	<SiteHeader base="/" />
 
@@ -212,9 +223,9 @@ const hasLinks = links.length > 0;
 				</nav>
 			)}
 		</article>
-
-		<SiteFooter />
 	</main>
+
+	<SiteFooter />
 </Layout>
 
 <MobileMenu slot="overlay" base="/" />

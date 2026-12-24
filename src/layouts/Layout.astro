@@ -2,16 +2,31 @@
 import '../styles/global.css';
 import PageLoader from '../components/PageLoader.astro';
 import { ClientRouter } from 'astro:transitions';
+import { jsonLdGraph, type JsonLdNode } from '../lib/seo';
 
 interface Props {
 	title?: string;
 	description?: string;
+	image?: string;
+	type?: string;
+	noindex?: boolean;
+	jsonLd?: JsonLdNode[];
 }
 
 const {
-	title = 'Stevan Vincent — Full-Stack Developer & AI Engineer',
-	description = 'Stevan Vincent, full-stack developer and AI engineer based in Indonesia, BSD, Tangerang Selatan.',
+	title = 'Stevan Vincent — Full-Stack Developer, Indonesia',
+	description = 'Full-stack developer and AI engineer in Tangerang Selatan, Indonesia. React, Go and Next.js case studies with measurable product outcomes.',
+	image = '/og/default.png',
+	type = 'website',
+	noindex = false,
+	jsonLd = [],
 } = Astro.props;
+
+const configuredSite = Astro.site ?? new URL('https://www.vann.my.id');
+const path = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
+const canonical = new URL(path, configuredSite);
+const ogImage = new URL(image, configuredSite);
+const schema = jsonLdGraph(jsonLd);
 ---
 
 <!doctype html>
@@ -21,11 +36,49 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		<meta name="author" content="Stevan Vincent" />
 		<meta name="theme-color" content="#ffffff" />
+		{noindex && <meta name="robots" content="noindex, follow" />}
 		<link rel="icon" type="image/svg+xml" href="/favicon-star.svg" sizes="any" />
 		<link rel="icon" href="/favicon-star.ico" sizes="32x32" />
 		<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
 		<title>{title}</title>
+		{!noindex && <link rel="canonical" href={canonical} />}
+		<meta property="og:type" content={type} />
+		<meta property="og:site_name" content="Stevan Vincent" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Stevan Vincent — Full-Stack Developer & AI Engineer" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+		<meta name="twitter:image:alt" content="Stevan Vincent — Full-Stack Developer & AI Engineer" />
+		<script type="application/ld+json" set:html={JSON.stringify(schema)}></script>
+		<slot name="head" />
+		<noscript>
+			<style>#page-loader { display: none !important; }</style>
+		</noscript>
+		<script is:inline>
+			window.setTimeout(function () {
+				var loader = document.getElementById('page-loader');
+				if (!loader || loader.dataset.introDone === 'true') return;
+				loader.dataset.introDone = 'true';
+				loader.style.display = 'none';
+				var content = document.getElementById('page-content');
+				if (content) {
+					content.style.opacity = '1';
+					content.style.visibility = 'visible';
+					content.style.transform = 'none';
+				}
+				document.body.style.overflow = '';
+			}, 3000);
+		</script>
 		<ClientRouter />
 	</head>
 	<body class="overflow-x-hidden">

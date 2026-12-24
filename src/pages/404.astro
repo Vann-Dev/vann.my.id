@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<Layout
+	title="404 — Stevan Vincent"
+	description="Page not found. Return to the portfolio home or browse selected projects."
+	noindex
+>
+	<SiteHeader base="/" />
+
+	<main class="shell flex min-h-[calc(100svh-14rem)] flex-col justify-center py-24">
+		<p class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] uppercase tracking-[0.08em] text-muted">[ 404 ]</p>
+		<h1 class="mb-0 mt-4 text-[clamp(2.5rem,8vw,6rem)] font-medium leading-[0.95] tracking-[-0.04em]">
+			Page not found
+		</h1>
+		<p class="mb-0 mt-6 max-w-[42ch] text-[clamp(1.125rem,2vw,1.5rem)] leading-[1.25]">
+			This page may have moved. You can go <a class="underline decoration-1 underline-offset-[0.18em]" href="/">home</a>
+			or browse <a class="underline decoration-1 underline-offset-[0.18em]" href="/works">selected projects</a>.
+		</p>
+	</main>
+
+	<SiteFooter />
+</Layout>
