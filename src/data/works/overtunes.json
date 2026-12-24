@@ -1,0 +1,22 @@
+{
+	"title": "Overtunes",
+	"year": "2024",
+	"image": "/images/overtunes-preview.png",
+	"featured": false,
+	"discontinued": true,
+	"order": 6,
+	"summary": "A Discord music bot built for real-time listening, queue management, and thousands of servers.",
+	"role": "Independent design and development",
+	"stack": ["Discord.js", "Node.js", "Audio streaming"],
+	"description": [
+		"Overtunes is a Discord music bot I built and maintained independently, with real-time audio streaming, queue management, and the everyday controls needed to keep a shared listening session moving.",
+		"Without paid promotion, it grew to more than 6,000 servers and 14,000 users worldwide."
+	],
+	"gallery": [],
+	"links": [
+		{
+			"label": "GitHub repository",
+			"href": "https://github.com/VannApps/overtunes-bot"
+		}
+	]
+}

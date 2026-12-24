@@ -103,4 +103,48 @@ export function initMicrointeractions(reduceMotion: boolean) {
 		element.addEventListener('pointerenter', enter);
 		element.addEventListener('pointerleave', leave);
 	});
+
+	document.querySelectorAll<HTMLElement>('[data-next-link]').forEach((link) => {
+		const fill = link.querySelector<HTMLElement>('[data-next-fill]');
+		const copy = link.querySelector<HTMLElement>('[data-next-copy]');
+		if (!fill || !copy) return;
+
+		gsap.set(fill, { scaleY: 0 });
+
+		const hoverIn = () => {
+			gsap.to(fill, {
+				scaleY: 1,
+				opacity: 1,
+				duration: reduceMotion ? 0 : 0.38,
+				ease: 'power3.out',
+				overwrite: true,
+			});
+			gsap.to(copy, {
+				x: 6,
+				duration: reduceMotion ? 0 : 0.38,
+				ease: 'power3.out',
+				overwrite: true,
+			});
+		};
+		const hoverOut = () => {
+			gsap.to(fill, {
+				scaleY: 0,
+				opacity: 0,
+				duration: reduceMotion ? 0 : 0.3,
+				ease: 'power2.out',
+				overwrite: true,
+			});
+			gsap.to(copy, {
+				x: 0,
+				duration: reduceMotion ? 0 : 0.3,
+				ease: 'power2.out',
+				overwrite: true,
+			});
+		};
+
+		link.addEventListener('pointerenter', hoverIn);
+		link.addEventListener('pointerleave', hoverOut);
+		link.addEventListener('focusin', hoverIn);
+		link.addEventListener('focusout', hoverOut);
+	});
 }

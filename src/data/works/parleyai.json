@@ -1,0 +1,22 @@
+{
+	"title": "ParleyAi",
+	"year": "2026",
+	"image": "/images/parleyai-preview.png",
+	"featured": false,
+	"discontinued": true,
+	"order": 4,
+	"summary": "An embeddable AI agent that negotiates prices without crossing the seller's minimum.",
+	"role": "Independent AI and full-stack development",
+	"stack": ["OpenAI API", "Next.js", "PostgreSQL", "Prisma ORM", "Redis"],
+	"description": [
+		"ParleyAi lets shoppers negotiate directly with an AI agent inside an e-commerce site. The negotiation logic is constraint-based, optimising the deal while keeping the seller's minimum price intact.",
+		"I built the product with OpenAI API, Next.js, PostgreSQL, Prisma ORM, and Redis for sessions and rate limiting. It completed 40 negotiation simulations without violating the price floor."
+	],
+	"gallery": [],
+	"links": [
+		{
+			"label": "GitHub",
+			"href": "https://github.com/ParleyAI"
+		}
+	]
+}

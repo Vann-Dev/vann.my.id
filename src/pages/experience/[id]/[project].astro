@@ -193,9 +193,16 @@ const galleryFrameClass = (index: number) => {
 			{next && next.slug !== project.slug && (
 				<nav class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next project">
 					<a
-						class="action grid grid-cols-[1fr_auto] items-center gap-x-[clamp(1rem,3vw,2rem)] sm:grid-cols-[auto_1fr_auto]"
+						class="action relative grid grid-cols-[1fr_auto] items-center gap-x-[clamp(1rem,3vw,2rem)] sm:grid-cols-[auto_1fr_auto]"
 						href={`/experience/${experience.slug}/${next.slug}`}
+						data-next-link
 					>
+						<div
+							class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+							aria-hidden="true"
+							data-next-fill
+						>
+						</div>
 						<figure class="m-0 hidden w-[clamp(6rem,12vw,10rem)] overflow-hidden border border-rule bg-[#f4f4f4] sm:block" data-media-hover>
 							<img
 								src={next.image}
@@ -207,7 +214,7 @@ const galleryFrameClass = (index: number) => {
 								class="block aspect-[4/3] w-full object-cover"
 							/>
 						</figure>
-						<span class="min-w-0">
+						<span class="min-w-0" data-next-copy>
 							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next project ]</span>
 							<span class="mt-[0.35em] block text-[clamp(1.75rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em]">{next.title}</span>
 							<span class="mt-[0.35em] block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">

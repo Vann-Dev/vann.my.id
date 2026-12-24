@@ -1,0 +1,22 @@
+{
+	"title": "Miru",
+	"year": "2024",
+	"image": "/images/miru-preview.png",
+	"featured": false,
+	"discontinued": true,
+	"order": 7,
+	"summary": "An anime-focused mobile entertainment app with more than 1,000 downloads on Google Play.",
+	"role": "Independent design and development",
+	"stack": ["React Native", "TypeScript", "Firebase", "Third-party APIs"],
+	"description": [
+		"Miru is a mobile entertainment app for anime fans, with browsing and discovery built around a calm, touch-friendly interface.",
+		"I designed, built, and released it independently on Google Play. It passed 1,000 downloads and uses Firebase and third-party APIs for its content."
+	],
+	"gallery": [],
+	"links": [
+		{
+			"label": "GitHub repository",
+			"href": "https://github.com/VannApps/miru-app"
+		}
+	]
+}

@@ -191,8 +191,18 @@ const hasLinks = links.length > 0;
 
 			{next && next.slug !== experience.slug && (
 				<nav class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next experience">
-					<a class="action grid grid-cols-[1fr_auto] items-baseline gap-6" href={`/experience/${next.slug}`}>
-						<span>
+					<a
+						class="action relative grid grid-cols-[1fr_auto] items-baseline gap-6"
+						href={`/experience/${next.slug}`}
+						data-next-link
+					>
+						<div
+							class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+							aria-hidden="true"
+							data-next-fill
+						>
+						</div>
+						<span data-next-copy>
 							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next experience ]</span>
 							<span class="mt-[0.35em] block text-[clamp(1.75rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em]">{next.role}</span>
 							<span class="mt-[0.3em] block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">{next.company}</span>

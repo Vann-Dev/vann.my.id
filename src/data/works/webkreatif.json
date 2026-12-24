@@ -1,0 +1,22 @@
+{
+	"title": "WebKreatif",
+	"year": "2025",
+	"image": "/images/webkreatif-preview.png",
+	"featured": false,
+	"discontinued": true,
+	"order": 5,
+	"summary": "A WordPress hosting platform that provisions a new site in under two minutes.",
+	"role": "Independent full-stack development",
+	"stack": ["Next.js", "Prisma ORM", "PostgreSQL", "Supabase", "Docker", "GitHub Actions"],
+	"description": [
+		"WebKreatif lets users launch and manage WordPress hosting without manual setup. A Docker-based provisioning flow creates a new site in less than two minutes.",
+		"I built the dashboard with Next.js, Prisma ORM, and PostgreSQL on Supabase, then added a GitHub Actions pipeline for automated deployment and infrastructure management."
+	],
+	"gallery": [],
+	"links": [
+		{
+			"label": "GitHub organization",
+			"href": "https://github.com/webkreatif"
+		}
+	]
+}

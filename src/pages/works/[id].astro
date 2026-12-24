@@ -23,7 +23,7 @@ interface Props {
 }
 
 const { work, next } = Astro.props;
-const { title, year, image, summary, role, stack, description, gallery, links } = work.data;
+const { title, year, image, summary, role, stack, description, gallery, links, discontinued } = work.data;
 const hasDetails = Boolean(summary || role || stack.length > 0 || description.length > 0);
 ---
 
@@ -45,7 +45,14 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 			</a>
 
 			<header class="mt-[clamp(2rem,5vw,4rem)]">
-				<p class="m-0 tabular-nums text-[clamp(0.8125rem,1.2vw,1rem)] text-muted">{year}</p>
+				<p class="m-0 flex flex-wrap items-center gap-3 tabular-nums text-[clamp(0.8125rem,1.2vw,1rem)] text-muted">
+					<span>{year}</span>
+					{discontinued && (
+						<span class="inline-flex items-center rounded-full border border-rule px-2 py-1 text-[clamp(0.5625rem,0.85vw,0.6875rem)] uppercase leading-none tracking-[0.08em]">
+							Discontinued
+						</span>
+					)}
+				</p>
 				<h1
 					class="mb-0 mt-[0.4em] text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.95] tracking-[-0.04em]"
 					data-work-title
@@ -119,14 +126,20 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Links ]</h2>
 					<ul class="m-0 mt-[clamp(0.75rem,1.6vw,1.2rem)] list-none p-0">
 						{links.map((link) => (
-							<li class="border-b border-rule">
+							<li class="relative border-b border-rule" data-work-link-row>
+								<div
+									class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+									aria-hidden="true"
+									data-work-link-fill
+								>
+								</div>
 								<a
-									class="action flex items-baseline justify-between gap-6 py-[clamp(0.75rem,1.6vw,1.1rem)] text-[clamp(1rem,1.7vw,1.25rem)]"
+									class="action relative flex items-baseline justify-between gap-6 py-[clamp(0.75rem,1.6vw,1.1rem)] text-[clamp(1rem,1.7vw,1.25rem)]"
 									href={link.href}
 									target="_blank"
 									rel="noreferrer"
 								>
-									<span>{link.label}</span>
+									<span data-work-link-copy>{link.label}</span>
 									<span class="arrow block" aria-hidden="true">↗</span>
 								</a>
 							</li>
@@ -137,8 +150,18 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 
 			{next && next.id !== work.id && (
 				<nav class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next project">
-					<a class="action grid grid-cols-[1fr_auto] items-baseline gap-6" href={`/works/${next.id}`}>
-						<span>
+					<a
+						class="action relative grid grid-cols-[1fr_auto] items-baseline gap-6"
+						href={`/works/${next.id}`}
+						data-next-link
+					>
+						<div
+							class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+							aria-hidden="true"
+							data-next-fill
+						>
+						</div>
+						<span data-next-copy>
 							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next project ]</span>
 							<span class="mt-[0.35em] block text-[clamp(1.75rem,4vw,3rem)] font-medium leading-none tracking-[-0.03em]">{next.data.title}</span>
 						</span>
@@ -158,11 +181,54 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 	import { gsap } from 'gsap';
 	import { whenPageIntroDone } from '../../lib/pageIntro';
 
+	let cleanup: (() => void) | null = null;
+
 	function initWorkDetail() {
+		cleanup?.();
+		cleanup = null;
+
 		const main = document.querySelector<HTMLElement>('main[data-page="work"]');
 		if (!main) return;
 
+		const controller = new AbortController();
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const linkRows = Array.from(main.querySelectorAll<HTMLElement>('[data-work-link-row]'));
+		const linkFills: HTMLElement[] = [];
+		const linkCopies: HTMLElement[] = [];
+
+		for (const row of linkRows) {
+			const fill = row.querySelector<HTMLElement>('[data-work-link-fill]');
+			const copy = row.querySelector<HTMLElement>('[data-work-link-copy]');
+			if (!fill || !copy) continue;
+
+			gsap.set(fill, { scaleY: 0 });
+			linkFills.push(fill);
+			linkCopies.push(copy);
+
+			const applyHover = (active: boolean) => {
+				const duration = reduceMotion ? 0 : active ? 0.38 : 0.3;
+				const ease = active ? 'power3.out' : 'power2.out';
+
+				gsap.to(fill, {
+					opacity: active ? 1 : 0,
+					scaleY: active ? 1 : 0,
+					duration,
+					ease,
+					overwrite: true,
+				});
+				gsap.to(copy, {
+					x: active ? 6 : 0,
+					duration,
+					ease,
+					overwrite: true,
+				});
+			};
+
+			row.addEventListener('pointerenter', () => applyHover(true), { signal: controller.signal });
+			row.addEventListener('pointerleave', () => applyHover(false), { signal: controller.signal });
+			row.addEventListener('focusin', () => applyHover(true), { signal: controller.signal });
+			row.addEventListener('focusout', () => applyHover(false), { signal: controller.signal });
+		}
 
 		whenPageIntroDone().then(() => {
 			if (!main.isConnected || reduceMotion) return;
@@ -182,7 +248,14 @@ const hasDetails = Boolean(summary || role || stack.length > 0 || description.le
 				delay: 0.1,
 			});
 		});
+
+		cleanup = () => {
+			controller.abort();
+			gsap.killTweensOf(linkFills);
+			gsap.killTweensOf(linkCopies);
+		};
 	}
 
 	document.addEventListener('astro:page-load', initWorkDetail);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
 </script>

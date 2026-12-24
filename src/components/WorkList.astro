@@ -23,23 +23,30 @@ const cubeFaces = [
 				href={`/works/${work.id}`}
 			>
 				<span class="tabular-nums text-[clamp(0.8125rem,1.2vw,1rem)] text-muted">{work.data.year}</span>
-				<span class="relative inline-block w-fit justify-self-start whitespace-nowrap align-baseline [perspective:700px]">
-					<span class="block text-[clamp(1.125rem,2vw,1.75rem)] font-medium leading-none tracking-[-0.02em] opacity-0">{work.data.title}</span>
-					<span
-						class="absolute left-0 top-1/2 block h-[1em] w-full -translate-y-1/2 text-[clamp(1.125rem,2vw,1.75rem)] leading-none [transform-style:preserve-3d]"
-						data-work-cube
-					>
-						{cubeFaces.map((faceTransform) => (
-							<span
-								class={
-									'absolute inset-0 block font-medium leading-none tracking-[-0.02em] opacity-5 [backface-visibility:hidden] ' +
-									faceTransform
-								}
-								aria-hidden="true"
-								data-work-face
-							>{work.data.title}</span>
-						))}
+				<span class="flex flex-wrap items-baseline justify-self-start gap-x-3 gap-y-1">
+					<span class="relative inline-block whitespace-nowrap align-baseline [perspective:700px]">
+						<span class="block text-[clamp(1.125rem,2vw,1.75rem)] font-medium leading-none tracking-[-0.02em] opacity-0">{work.data.title}</span>
+						<span
+							class="absolute left-0 top-1/2 block h-[1em] w-full -translate-y-1/2 text-[clamp(1.125rem,2vw,1.75rem)] leading-none [transform-style:preserve-3d]"
+							data-work-cube
+						>
+							{cubeFaces.map((faceTransform) => (
+								<span
+									class={
+										'absolute inset-0 block font-medium leading-none tracking-[-0.02em] opacity-5 [backface-visibility:hidden] ' +
+										faceTransform
+									}
+									aria-hidden="true"
+									data-work-face
+								>{work.data.title}</span>
+							))}
+						</span>
 					</span>
+					{work.data.discontinued && (
+						<span class="inline-flex items-center rounded-full border border-rule px-2 py-1 text-[clamp(0.5625rem,0.85vw,0.6875rem)] uppercase leading-none tracking-[0.08em] text-muted">
+							Discontinued
+						</span>
+					)}
 				</span>
 				<span class="block text-[clamp(1rem,1.6vw,1.35rem)] leading-none" aria-hidden="true" data-work-arrow>→</span>
 			</a>

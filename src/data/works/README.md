@@ -27,6 +27,7 @@ Each project is one JSON file in this folder. Adding a file adds the project to 
 | `year` | yes | Year shown in the first column |
 | `image` | yes | Preview image path from `public/` |
 | `featured` | no | `true` also lists the project on the homepage. Defaults to `false`, so new projects appear only on `/works` until marked |
+| `discontinued` | no | `true` shows a discontinued badge on the project. Defaults to `false` |
 | `order` | no | Sort order for projects with the same year. Defaults to `0` |
 | `summary` | no | Short sentence below the project title on `/works/<slug>` |
 | `role` | no | Your role on the project |
