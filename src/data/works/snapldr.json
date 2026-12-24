@@ -11,7 +11,11 @@
 		"Snapldr lets remote groups join a shared virtual photobooth, take photos together, and keep the result in a customisable frame.",
 		"I built the Go and WebSocket backend for signalling, rooms, and event sync, then added WebRTC for peer-to-peer video. An image microservice combines around six photos into one template in three to five seconds, with Redis caching sessions and AWS S3 storing the results."
 	],
-	"gallery": [],
+	"gallery": [
+		"/images/snapldr-features.png",
+		"/images/snapldr-how-it-works.png",
+		"/images/snapldr-faq.png"
+	],
 	"links": [
 		{
 			"label": "Visit website",

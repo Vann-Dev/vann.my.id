@@ -60,7 +60,7 @@ const hasLinks = links.length > 0;
 					{role}
 				</h1>
 				<p class="mb-0 mt-[0.55em] flex items-center gap-3 text-[clamp(1.125rem,2vw,1.5rem)] leading-[1.2] text-muted" data-experience-detail-intro>
-					<span class="block size-[clamp(1.75rem,3vw,2.25rem)] shrink-0 overflow-hidden border border-rule bg-[#f4f4f4]">
+					<span class="block size-[clamp(1.75rem,3vw,2.25rem)] shrink-0 overflow-hidden">
 						<img
 							src={logo}
 							alt=""
@@ -154,7 +154,7 @@ const hasLinks = links.length > 0;
 									</span>
 								</div>
 								<a
-									class="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+									class="absolute inset-0 z-10 outline-none"
 									href={`/experience/${experience.slug}/${project.slug}`}
 									aria-label={`View project: ${project.title}`}
 								>

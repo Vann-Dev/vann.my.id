@@ -11,7 +11,7 @@ const works = defineCollection({
 		year: z.coerce.string(),
 		image: z.string(),
 		featured: z.boolean().default(false),
-		discontinued: z.boolean().default(false),
+		archived: z.boolean().default(false),
 		order: z.number().default(0),
 		summary: z.string().optional(),
 		role: z.string().optional(),

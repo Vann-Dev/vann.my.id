@@ -92,7 +92,7 @@ export const experiences: Experience[] = [
 		period: 'Feb 2025 — Apr 2025',
 		role: 'Freelance Frontend Developer',
 		company: 'PT Mantera Murni Internasional',
-		logo: '/images/company-logo-placeholder-2.svg',
+		logo: '/images/mantera-murni-logo.png',
 		location: 'Tangerang, Indonesia',
 		summary:
 			'Built a corporate website and product catalogue for PT Mantera Murni Internasional, with a Laravel and Filament CMS the team could operate independently.',
@@ -107,7 +107,11 @@ export const experiences: Experience[] = [
 				title: 'Mantera Murni',
 				year: '2025',
 				image: '/images/mantera-murni-home.png',
-				gallery: [],
+				gallery: [
+					'/images/mantera-murni-about.png',
+					'/images/mantera-murni-products.png',
+					'/images/mantera-murni-contact.png',
+				],
 				summary:
 					'A corporate website and self-service product catalogue for PT Mantera Murni Internasional.',
 				role: 'Frontend development',

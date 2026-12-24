@@ -3,7 +3,7 @@
 	"year": "2026",
 	"image": "/images/helx-preview.png",
 	"featured": true,
-	"discontinued": true,
+	"archived": true,
 	"order": 3,
 	"summary": "A self-hosted PaaS with more than 30 one-click apps and deployment in under a minute.",
 	"role": "Independent full-stack development",
@@ -12,7 +12,7 @@
 		"Helx is a Heroku-style platform I built and operate independently. It offers more than 30 ready-to-use applications, each deployable in under a minute.",
 		"The platform runs on a VPS with Docker and Portainer for containers, Traefik as the reverse proxy, and LemonSqueezy for subscription billing."
 	],
-	"gallery": [],
+	"gallery": ["/images/workflows/helx-workflow.png"],
 	"links": [
 		{
 			"label": "GitHub repository",
