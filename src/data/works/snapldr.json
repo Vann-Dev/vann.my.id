@@ -1,7 +1,7 @@
 {
 	"title": "Snapldr",
 	"year": "2026",
-	"image": "/images/snapldr-home.png",
+	"image": "/images/snapldr-home.webp",
 	"featured": true,
 	"order": 2,
 	"summary": "A real-time virtual photobooth with low-latency video and customisable group frames.",
@@ -12,9 +12,9 @@
 		"I built the Go and WebSocket backend for signalling, rooms, and event sync, then added WebRTC for peer-to-peer video. An image microservice combines around six photos into one template in three to five seconds, with Redis caching sessions and AWS S3 storing the results."
 	],
 	"gallery": [
-		"/images/snapldr-features.png",
-		"/images/snapldr-how-it-works.png",
-		"/images/snapldr-faq.png"
+		"/images/snapldr-features.webp",
+		"/images/snapldr-how-it-works.webp",
+		"/images/snapldr-faq.webp"
 	],
 	"links": [
 		{

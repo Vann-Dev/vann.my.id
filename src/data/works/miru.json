@@ -1,7 +1,7 @@
 {
 	"title": "Miru",
 	"year": "2024",
-	"image": "/images/miru-preview.png",
+	"image": "/images/miru-preview.webp",
 	"featured": false,
 	"archived": true,
 	"order": 7,
@@ -12,7 +12,7 @@
 		"Miru is a mobile entertainment app for anime fans, with browsing and discovery built around a calm, touch-friendly interface.",
 		"I designed, built, and released it independently on Google Play. It passed 1,000 downloads and uses Firebase and third-party APIs for its content."
 	],
-	"gallery": ["/images/workflows/miru-workflow.png"],
+	"gallery": ["/images/workflows/miru-workflow.webp"],
 	"links": [
 		{
 			"label": "GitHub repository",

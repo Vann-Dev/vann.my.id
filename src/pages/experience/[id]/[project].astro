@@ -5,6 +5,7 @@ import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import { experiences, type Experience, type ExperienceProject } from '../../../data/experience';
 import { absoluteUrl, breadcrumbSchema, projectPageSchema } from '../../../lib/seo';
+import { getImageDimensions } from '../../../data/imageDimensions';
 
 export function getStaticPaths() {
 	return experiences.flatMap((experience) =>
@@ -40,6 +41,7 @@ const projectMeta = [
 ];
 const url = absoluteUrl(`/experience/${experience.slug}/${project.slug}`);
 const pageTitle = `${project.title} — ${experience.company}`;
+const heroDimensions = getImageDimensions(project.image);
 
 ---
 
@@ -102,9 +104,10 @@ const pageTitle = `${project.title} — ${experience.company}`;
 					<img
 						src={project.image}
 						alt={`${project.title} preview`}
-						width="1200"
-						height="1500"
+						width={heroDimensions.width}
+						height={heroDimensions.height}
 						loading="eager"
+						fetchpriority="high"
 						decoding="async"
 						class="block size-full object-cover"
 					/>
@@ -154,19 +157,22 @@ const pageTitle = `${project.title} — ${experience.company}`;
 						</span>
 					</div>
 					<div class="mt-[clamp(1.2rem,2.4vw,1.75rem)] columns-1 [column-gap:clamp(1rem,2.5vw,2rem)] md:columns-2">
-						{project.gallery.map((src, index) => (
-							<figure class="m-0 mb-[clamp(1.2rem,3vw,2.5rem)] block break-inside-avoid overflow-hidden" data-media-hover>
-								<img
-									src={src}
-									alt={`${project.title} detail ${index + 1}`}
-									width="1400"
-									height="1000"
-									loading="lazy"
-									decoding="async"
-									class="block h-auto w-full object-cover"
-								/>
-							</figure>
-						))}
+						{project.gallery.map((src, index) => {
+							const dimensions = getImageDimensions(src);
+							return (
+								<figure class="m-0 mb-[clamp(1.2rem,3vw,2.5rem)] block break-inside-avoid overflow-hidden" data-media-hover>
+									<img
+										src={src}
+										alt={`${project.title} detail ${index + 1}`}
+										width={dimensions.width}
+										height={dimensions.height}
+										loading="lazy"
+										decoding="async"
+										class="block h-auto w-full object-cover"
+									/>
+								</figure>
+							);
+						})}
 					</div>
 				</section>
 			)}

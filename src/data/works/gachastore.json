@@ -1,7 +1,7 @@
 {
 	"title": "GachaStore",
 	"year": "2026",
-	"image": "/images/gachastore-dashboard.png",
+	"image": "/images/gachastore-dashboard.webp",
 	"featured": true,
 	"order": 1,
 	"summary": "An automated B2C marketplace with more than 7,200 successful transactions and a 97% success rate.",
@@ -12,8 +12,8 @@
 		"I integrated two vendors through REST APIs and webhooks, added polling and web scraping for order processing, and built a fallback that retries failed orders across four or more alternative sellers on Digiflazz."
 	],
 	"gallery": [
-		"/images/gachastore-statistic.png",
-		"/images/gachastore-transactions.png"
+		"/images/gachastore-statistic.webp",
+		"/images/gachastore-transactions.webp"
 	],
 	"links": []
 }

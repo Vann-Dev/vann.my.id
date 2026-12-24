@@ -1,7 +1,7 @@
 {
 	"title": "Overtunes",
 	"year": "2024",
-	"image": "/images/overtunes-preview.png",
+	"image": "/images/overtunes-preview.webp",
 	"featured": false,
 	"archived": true,
 	"order": 6,
@@ -12,7 +12,7 @@
 		"Overtunes is a Discord music bot I built and maintained independently, with real-time audio streaming, queue management, and the everyday controls needed to keep a shared listening session moving.",
 		"Without paid promotion, it grew to more than 6,000 servers and 14,000 users worldwide."
 	],
-	"gallery": ["/images/workflows/overtunes-workflow.png"],
+	"gallery": ["/images/workflows/overtunes-workflow.webp"],
 	"links": [
 		{
 			"label": "GitHub repository",

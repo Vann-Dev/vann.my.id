@@ -37,7 +37,7 @@ export const experiences: Experience[] = [
 		period: 'Feb 2026 — Now',
 		role: 'Frontend Developer (Part-time)',
 		company: 'PT Diviza Global Sinergi',
-		logo: '/images/diviza-logo.png',
+		logo: '/images/diviza-logo.webp',
 		location: 'Jakarta, Indonesia',
 		summary:
 			'Building React and TypeScript products for occupational health, recruitment, and workforce operations used by thousands of people across Indonesia.',
@@ -51,12 +51,12 @@ export const experiences: Experience[] = [
 				slug: 'mcu-platform',
 				title: 'MCU Platform',
 				year: '2026',
-				image: '/images/diviza-mcu-2.png',
+				image: '/images/diviza-mcu-2.webp',
 				gallery: [
-					'/images/diviza-mcu-1.png',
-					'/images/diviza-mcu-3.png',
-					'/images/diviza-mcu-4.png',
-					'/images/diviza-mcu-5.png',
+					'/images/diviza-mcu-1.webp',
+					'/images/diviza-mcu-3.webp',
+					'/images/diviza-mcu-4.webp',
+					'/images/diviza-mcu-5.webp',
 				],
 				summary:
 					'A React application that digitises medical check-up workflows for hospitals, HSSE teams, workers, and doctors.',
@@ -72,7 +72,7 @@ export const experiences: Experience[] = [
 				slug: 'pertamina-marine-solutions',
 				title: 'Pertamina Marine Solutions',
 				year: '2026',
-				image: '/images/pertamina-marine-solutions-1.png',
+				image: '/images/pertamina-marine-solutions-1.webp',
 				gallery: [],
 				summary:
 					'A suite of four workforce applications used by more than 7,000 people in Indonesia.',
@@ -92,7 +92,7 @@ export const experiences: Experience[] = [
 		period: 'Feb 2025 — Apr 2025',
 		role: 'Freelance Frontend Developer',
 		company: 'PT Mantera Murni Internasional',
-		logo: '/images/mantera-murni-logo.png',
+		logo: '/images/mantera-murni-logo.webp',
 		location: 'Tangerang, Indonesia',
 		summary:
 			'Built a corporate website and product catalogue for PT Mantera Murni Internasional, with a Laravel and Filament CMS the team could operate independently.',
@@ -106,11 +106,11 @@ export const experiences: Experience[] = [
 				slug: 'mantera-murni',
 				title: 'Mantera Murni',
 				year: '2025',
-				image: '/images/mantera-murni-home.png',
+				image: '/images/mantera-murni-home.webp',
 				gallery: [
-					'/images/mantera-murni-about.png',
-					'/images/mantera-murni-products.png',
-					'/images/mantera-murni-contact.png',
+					'/images/mantera-murni-about.webp',
+					'/images/mantera-murni-products.webp',
+					'/images/mantera-murni-contact.webp',
 				],
 				summary:
 					'A corporate website and self-service product catalogue for PT Mantera Murni Internasional.',
