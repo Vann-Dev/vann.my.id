@@ -139,10 +139,7 @@ const heroDimensions = getImageDimensions(image);
 					</div>
 					<div class="grid grid-cols-1 gap-y-[clamp(2.5rem,5vw,4.5rem)]">
 						{diagramDefinitions.map((diagram) => (
-							<WorkDiagram
-								diagram={diagram}
-								source={`/diagrams/${diagram.id}.mmd`}
-							/>
+							<WorkDiagram diagram={diagram} />
 						))}
 					</div>
 				</section>
