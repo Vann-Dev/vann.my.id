@@ -21,7 +21,7 @@ const dimensions = getImageDimensions(image);
 	</div>
 
 	<figure class="m-0 mt-[clamp(1rem,2vw,1.5rem)] overflow-hidden border border-rule bg-paper">
-		<div class="max-h-[75vh] overflow-auto overscroll-contain p-[clamp(0.75rem,2vw,1.5rem)]">
+		<div class="overflow-visible p-[clamp(0.75rem,2vw,1.5rem)] md:max-h-[75vh] md:overflow-auto md:overscroll-contain">
 			<img
 				src={image}
 				alt={`${diagram.title} workflow diagram`}
