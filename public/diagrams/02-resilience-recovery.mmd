@@ -1,0 +1,90 @@
+flowchart TB
+  classDef trigger fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef engine fill:#ffffff,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+  classDef decision fill:#fffbeb,stroke:#d97706,color:#78350f,stroke-width:1.2px
+  classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef failure fill:#fef2f2,stroke:#dc2626,color:#7f1d1d,stroke-width:1.4px
+  classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:1.2px
+  classDef data fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+
+  subgraph A["01 · WEBHOOK & POLLING ENTRY POINTS"]
+    direction LR
+    HOOK["POST /api/webhooks/digiflazz<br/>log receipt · verify HMAC-SHA1<br/>require User-Agent Hookshot"]:::external
+    ROUTE["handleWebhook()<br/>find ref_id · retry 2s<br/>duplicate success → retry delivery"]:::engine
+    CRON["node-cron · every 30s<br/>reconcileFulfillments()"]:::trigger
+    QUERY["Find pending refs<br/>70s checks ×50 then 10m<br/>20 rows per batch"]:::engine
+    CHECK["checkTopupStatus()<br/>POST same ref_id<br/>never creates a second topup"]:::external
+    UNCONF{"Error and no acceptedAt<br/>after 5 checks?"}:::decision
+    UNCONFLOG["reconcile_unconfirmed<br/>manual review"]:::failure
+  end
+
+  subgraph B["02 · STATUS ROUTING & IDEMPOTENCY"]
+    direction LR
+    STATUS{"Digiflazz<br/>status?"}:::decision
+    SUCCESS["handleTopupSuccess()<br/>claim resolvedAt atomically<br/>conflict guard + SN + cost"]:::success
+    FAILURE["handleTopupFailure()<br/>claim resolvedAt atomically"]:::failure
+    PENDING["Keep pending<br/>save webhookData + message"]:::engine
+    CONFLICT{"already resolved with<br/>different status?"}:::decision
+    CONFLICTLOG["fulfillment_status_conflict<br/>manual review · never auto retry"]:::failure
+    NEXTFLOW["Continue order flow<br/>see 01 · qty check + delivery"]:::engine
+  end
+
+  subgraph C["03 · FAILURE CHAIN · EARLY DELIVERY · CANCELLATION"]
+    direction LR
+    DEADLINE{"9-minute deadline<br/>passed?"}:::decision
+    EARLY["deliverEarlyToVCGamers()<br/>buyer gets product while<br/>Digiflazz chain continues"]:::engine
+    RETRY["retryTopup()<br/>next untried active SKU<br/>ref_id → -C1, -C2…"]:::engine
+    MORE{"untried SKU<br/>available?"}:::decision
+    DELIVERED{"already delivered<br/>to VCGamers?"}:::decision
+    MANUALREV["markDeliveredButFailed()<br/>failed · push · manual review"]:::failure
+    CANCEL["handleTransactionCancellation()<br/>atomic cancel claim"]:::failure
+    CANCELOK{"cancel API<br/>succeeded?"}:::decision
+    CANCELDONE["Mark cancelled · stock 0<br/>buyer refund chat + push"]:::failure
+    CANCELFAIL["cancel_api_failed<br/>no buyer refund promise<br/>manual review"]:::failure
+  end
+
+  subgraph D["04 · RECONCILIATION SAFETY NETS"]
+    direction LR
+    MISSING["Missing deadlines<br/>ensureDeliveryDeadline()"]:::engine
+    OVERDUE["Overdue, not delivered<br/>age ≤ 24h · < 20 attempts<br/>deliverEarlyToVCGamers()"]:::engine
+    RETRYDEL["All units success, delivery<br/>not sent → retry delivery"]:::engine
+    STUCK["Past deadline + 3m grace<br/>2 pending checks + delivered<br/>→ handleTopupFailure()"]:::failure
+  end
+
+  %% Entry
+  HOOK --> ROUTE --> STATUS
+  CRON --> QUERY --> CHECK --> STATUS
+  CHECK --> UNCONF
+  UNCONF -->|yes| UNCONFLOG
+  UNCONF -->|no| STATUS
+
+  %% Routing
+  STATUS -->|Sukses| SUCCESS
+  STATUS -->|Gagal| FAILURE
+  STATUS -->|Pending| PENDING
+  PENDING -->|next poll| CRON
+  FAILURE --> CONFLICT
+  CONFLICT -->|yes| CONFLICTLOG
+  CONFLICT -->|no| DEADLINE
+  SUCCESS --> NEXTFLOW
+
+  %% Failure chain
+  DEADLINE -->|yes| EARLY --> RETRY
+  DEADLINE -->|no| RETRY
+  RETRY --> MORE
+  MORE -->|yes| RESERVE_NEXT["Reserve next ref_id<br/>→ back to Digiflazz"]:::engine
+  MORE -->|no| DELIVERED
+  DELIVERED -->|yes| MANUALREV
+  DELIVERED -->|no| CANCEL
+  CANCEL --> CANCELOK
+  CANCELOK -->|no| CANCELFAIL
+  CANCELOK -->|yes| CANCELDONE
+
+  %% Safety nets
+  QUERY --> MISSING
+  QUERY --> OVERDUE
+  QUERY --> RETRYDEL
+  QUERY --> STUCK
+  OVERDUE --> EARLY
+  RETRYDEL --> NEXTFLOW
+  STUCK --> FAILURE

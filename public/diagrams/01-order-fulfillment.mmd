@@ -1,0 +1,83 @@
+flowchart TB
+  classDef trigger fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef engine fill:#ffffff,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+  classDef decision fill:#fffbeb,stroke:#d97706,color:#78350f,stroke-width:1.2px
+  classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef failure fill:#fef2f2,stroke:#dc2626,color:#7f1d1d,stroke-width:1.4px
+  classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:1.2px
+  classDef data fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+
+  subgraph A["01 · ORDER INTAKE · vcgamers.job.ts · every 2 seconds"]
+    direction LR
+    BUYER["Buyer places order<br/>on VCGamers"]:::external
+    VCG["VCGamers seller API<br/>transactions · chat · price<br/>stock · cancel · balance"]:::external
+    POLL["processTransactions()<br/>getTransaction(status=2, limit=10)"]:::engine
+    BYPASS{"shouldBypass<br/>Digiflazz(member)?"}:::decision
+    DIRECT["sendProduct()<br/>direct to VCGamers<br/>no database writes"]:::engine
+    DUP{"vcgamersId<br/>already stored?"}:::decision
+    SKIP["Skip duplicate<br/>batch continues"]:::engine
+    SAVE["saveTransaction()<br/>processingStatus=processing"]:::engine
+    DEADLINE["ensureDeliveryDeadline()<br/>9 minutes from first seen"]:::engine
+    PARSE["parseTransactionNotes()<br/>digits → customerNo"]:::engine
+    LOOKUP["lookupSkucode()<br/>brand + product → SKU"]:::engine
+    FAIL_INTAKE["Mark transaction failed<br/>+ ActivityLog"]:::failure
+  end
+
+  subgraph B["02 · CHEAPEST-FIRST FULFILLMENT"]
+    direction LR
+    INIT["initiateTopup()<br/>one ref_id per qty unit"]:::engine
+    MANUAL["Manual topup<br/>processManualTopup()"]:::trigger
+    CACHE[("Redis price cache<br/>full list TTL 315s<br/>single SKU TTL 60s")]:::data
+    CANDS["buildTopupCandidates()<br/>same product_name + active<br/>buyer &amp; seller status<br/>price ascending"]:::engine
+    RESERVE["Reserve Fulfillment row<br/>ref_id unique before HTTP call"]:::engine
+    TOPUP["Digiflazz POST /v1/transaction<br/>MD5 sign · 20s timeout"]:::external
+    HTTP{"HTTP response?"}:::decision
+    WAIT["Pending / transport error<br/>resolved by webhook or<br/>reconciliation → see flow 02"]:::engine
+    ASYNC["Webhook or reconciliation<br/>success / failure handlers → flow 02"]:::external
+    FALLBACK["handleTopupFailure()<br/>fallback chain → see flow 02"]:::failure
+  end
+
+  subgraph C["03 · CONFIRMATION & COMPLETION"]
+    direction LR
+    WEBHOOK["Webhook or reconciliation<br/>→ see flow 02"]:::external
+    SUCCESS["handleTopupSuccess()<br/>atomic resolvedAt claim<br/>SN + fulfilment cost"]:::success
+    QTY{"All qty units<br/>successful?"}:::decision
+    DELIVER["deliverToVCGamers()<br/>idempotent sendProduct()<br/>retry every 60s · max 20 tries"]:::engine
+    COMPLETE["Transaction completed<br/>buyer chat + SN"]:::success
+    BALANCE["checkPartnerBalanceAndNotify()<br/>buyer_last_saldo or /v1/cek-saldo"]:::engine
+    LOWBAL{"below Digiflazz<br/>alert threshold?"}:::decision
+    CLOSE["closeStore()<br/>operational hours closed<br/>+ web push + ActivityLog"]:::failure
+  end
+
+  %% Entry
+  BUYER --> VCG --> POLL
+  POLL --> BYPASS
+  BYPASS -->|yes| DIRECT --> VCG
+  BYPASS -->|no| DUP
+  DUP -->|yes| SKIP
+  DUP -->|no| SAVE --> DEADLINE --> PARSE --> LOOKUP
+  PARSE -. error .-> FAIL_INTAKE
+  LOOKUP -. error .-> FAIL_INTAKE
+
+  %% Fulfillment selection
+  MANUAL --> INIT
+  LOOKUP --> INIT
+  INIT --> CANDS
+  CACHE --> CANDS
+  CANDS -->|"pick cheapest candidate"| RESERVE --> TOPUP --> HTTP
+  HTTP -->|Sukses| SUCCESS
+  HTTP -->|Gagal| FALLBACK
+  HTTP -->|Pending / Error| WAIT
+  WAIT --> ASYNC --> SUCCESS
+
+  %% Confirmation and completion
+  WEBHOOK --> SUCCESS
+  SUCCESS --> QTY
+  QTY -->|no| WAIT
+  QTY -->|yes| DELIVER --> COMPLETE
+  SUCCESS --> BALANCE
+  BALANCE --> LOWBAL
+  LOWBAL -->|yes| CLOSE --> VCG
+  LOWBAL -->|no| DELIVER
+  DELIVER --> VCG
+  DELIVER -. "retry failed delivery" .-> WAIT

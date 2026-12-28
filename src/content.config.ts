@@ -18,6 +18,7 @@ const works = defineCollection({
 		stack: z.array(z.string()).default([]),
 		description: z.array(z.string()).default([]),
 		gallery: z.array(z.string()).default([]),
+		diagrams: z.array(z.string()).default([]),
 		links: z
 			.array(
 				z.object({

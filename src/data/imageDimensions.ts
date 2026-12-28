@@ -4,6 +4,11 @@ export interface ImageDimensions {
 }
 
 export const imageDimensions: Record<string, ImageDimensions> = {
+	'/diagrams/01-order-fulfillment.webp': { width: 1380, height: 7888 },
+	'/diagrams/02-resilience-recovery.webp': { width: 1390, height: 4003 },
+	'/diagrams/03-pricing-ai.webp': { width: 1397, height: 218 },
+	'/diagrams/04-operations-finance.webp': { width: 1390, height: 2599 },
+	'/diagrams/05-ai-analyst-dashboard.webp': { width: 1381, height: 2713 },
 	'/images/cv-qr-code.png': { width: 704, height: 704 },
 	'/images/diviza-logo.webp': { width: 512, height: 360 },
 	'/images/diviza-mcu-1.webp': { width: 270, height: 478 },

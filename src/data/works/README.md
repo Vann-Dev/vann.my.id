@@ -34,6 +34,7 @@ Each project is one JSON file in this folder. Adding a file adds the project to 
 | `stack` | no | List of tools shown on the detail page |
 | `description` | no | List of overview paragraphs |
 | `gallery` | no | List of extra image paths shown in a two-column grid |
+| `diagrams` | no | List of static diagram IDs from `src/data/workDiagrams.ts`; shown as images on the case study |
 | `links` | no | List of `{ "label", "href" }` links, such as a live site or repository |
 
 Works are sorted by year, newest first, then by `order`.

@@ -1,0 +1,63 @@
+flowchart LR
+  classDef trigger fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef engine fill:#ffffff,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+  classDef decision fill:#fffbeb,stroke:#d97706,color:#78350f,stroke-width:1.2px
+  classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef failure fill:#fef2f2,stroke:#dc2626,color:#7f1d1d,stroke-width:1.4px
+  classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:1.2px
+  classDef ai fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95,stroke-width:1.5px
+  classDef data fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+
+  subgraph AI["01 · AI-DRIVEN DIGIFLAZZ PRICE LIST"]
+    direction TB
+    AI_LOOP["<b>AI pricing automation</b><br/>operator-side workflow"]:::ai
+    AI_WRITE["Update Digiflazz seller<br/>price list automatically"]:::ai
+    DIGI_LIST["Digiflazz price list<br/>latest supplier costs<br/>and product availability"]:::external
+  end
+
+  subgraph CACHE["02 · PRICE-LIST WARMUP & CACHE"]
+    direction TB
+    WARM["warmupPriceList()<br/>node-cron at minute 5, second 10<br/>every hour"]:::trigger
+    PARALLEL["Fetch prepaid + pasca<br/>in parallel · Promise.allSettled"]:::engine
+    DIGI_API["Digiflazz /v1/price-list<br/>MD5 sign"]:::external
+    REDIS[("Redis price cache<br/>full list TTL 315s<br/>single SKU TTL 60s")]:::data
+    FAILCACHE["Warmup failure logged<br/>cache falls back to direct API"]:::failure
+  end
+
+  subgraph ADJUST["03 · PRICE ADJUSTMENT · every 16 minutes"]
+    direction TB
+    JOB["adjustPrices()<br/>active products with<br/>autoAdjustPrice=true"]:::trigger
+    PRODUCTS["MarketplaceProduct + brand<br/>must have vcGamersProductId<br/>and brandId"]:::engine
+    BRANDS["getBrands() + getProducts()<br/>VCGamers product map"]:::external
+    DETAIL["getProductDetail()<br/>find variation → variantId"]:::engine
+    COMP["getOtherSellerPrice()<br/>exclude GachaStore<br/>top 3 unique prices"]:::external
+    TARGET{"current price =<br/>cheapest competitor?"}:::decision
+    DIRECTION{"raise or<br/>lower?"}:::decision
+  end
+
+  subgraph MARGIN["04 · PROFIT FLOOR & UPDATE"]
+    direction TB
+    MATCH["findDigiflazzMatch()<br/>1 exact SKU<br/>2 exact/partial name<br/>3 category + brand fallback"]:::engine
+    COST["min Digiflazz cost<br/>across matching listings"]:::engine
+    FLOOR{"target × 96%<br/>− cost ≥ 0?"}:::decision
+    UPDATE["PUT VCGamers update-price<br/>match cheapest competitor"]:::engine
+    SKIP["Skip adjustment<br/>log reason"]:::engine
+    LOG["ActivityLog<br/>price_adjusted · price_adjustment_skipped_loss<br/>price_adjustment_completed"]:::data
+  end
+
+  AI_LOOP --> AI_WRITE --> DIGI_LIST
+  WARM --> PARALLEL --> DIGI_API --> REDIS
+  PARALLEL -. failure .-> FAILCACHE
+  DIGI_LIST -->|"supplier costs + availability"| DIGI_API
+
+  JOB --> PRODUCTS --> BRANDS --> DETAIL --> COMP --> TARGET
+  REDIS --> MATCH
+  TARGET -->|same| LOG
+  TARGET -->|different| DIRECTION
+  DIRECTION -->|raise| UPDATE
+  DIRECTION -->|lower| MATCH --> COST --> FLOOR
+  FLOOR -->|yes| UPDATE
+  FLOOR -->|no| SKIP
+  SKIP -->|"loss or no Digiflazz match"| LOG
+  UPDATE --> VCG_UPDATE["VCGamers live price<br/>4% commission → 96% payout"]:::external
+  UPDATE --> LOG

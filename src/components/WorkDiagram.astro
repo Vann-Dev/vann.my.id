@@ -1,0 +1,51 @@
+---
+import type { WorkDiagram } from '../data/workDiagrams';
+import { getImageDimensions } from '../data/imageDimensions';
+
+interface Props {
+	diagram: WorkDiagram;
+	source: string;
+}
+
+const { diagram, source } = Astro.props;
+const image = `/diagrams/${diagram.id}.webp`;
+const dimensions = getImageDimensions(image);
+---
+
+<section class="border-t border-rule pt-[clamp(1.2rem,2.4vw,1.75rem)]" data-work-diagram data-diagram-id={diagram.id}>
+	<div class="grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-4 md:grid-cols-[minmax(0,0.34fr)_minmax(0,1fr)]">
+		<div>
+			<p class="m-0 text-[clamp(0.6875rem,1vw,0.75rem)] uppercase tracking-[0.08em] text-muted">{diagram.label}</p>
+			<h3 class="mb-0 mt-[0.55em] text-[clamp(1.25rem,2.2vw,1.8rem)] font-medium leading-[1.1] tracking-[-0.025em]">{diagram.title}</h3>
+		</div>
+		<p class="m-0 max-w-[66ch] text-[clamp(0.875rem,1.35vw,1rem)] leading-[1.5] text-muted">{diagram.summary}</p>
+	</div>
+
+	<figure class="m-0 mt-[clamp(1rem,2vw,1.5rem)] overflow-hidden border border-rule bg-paper">
+		<div class="overflow-x-auto p-[clamp(0.75rem,2vw,1.5rem)]">
+			<img
+				src={image}
+				alt={`${diagram.title} workflow diagram`}
+				width={dimensions.width}
+				height={dimensions.height}
+				loading="lazy"
+				decoding="async"
+				class="block h-auto w-[1400px] max-w-none md:w-full"
+			/>
+		</div>
+		<div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-[clamp(0.75rem,2vw,1.5rem)] py-[clamp(0.6rem,1.2vw,0.85rem)]">
+			<figcaption class="m-0 text-[clamp(0.75rem,1.1vw,0.8125rem)] text-muted">
+				Flowchart · static image.
+			</figcaption>
+			<a
+				class="action inline-flex items-baseline gap-[0.4em] text-[clamp(0.75rem,1.1vw,0.8125rem)]"
+				href={source}
+				target="_blank"
+				rel="noreferrer"
+			>
+				Open source
+				<span class="arrow block" aria-hidden="true">↗</span>
+			</a>
+		</div>
+	</figure>
+</section>

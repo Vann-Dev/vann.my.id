@@ -6,6 +6,8 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import { getWorks, type Work } from '../../lib/works';
 import { absoluteUrl, breadcrumbSchema, workSchema } from '../../lib/seo';
 import { getImageDimensions } from '../../data/imageDimensions';
+import { workDiagrams } from '../../data/workDiagrams';
+import WorkDiagram from '../../components/WorkDiagram.astro';
 
 export async function getStaticPaths() {
 	const works = await getWorks();
@@ -25,7 +27,10 @@ interface Props {
 }
 
 const { work, next } = Astro.props;
-const { title, year, image, summary, role, stack, description, gallery, links, archived } = work.data;
+const { title, year, image, summary, role, stack, description, gallery, diagrams, links, archived } = work.data;
+const diagramDefinitions = diagrams
+	.map((id) => workDiagrams[work.id]?.find((diagram) => diagram.id === id))
+	.filter((diagram): diagram is NonNullable<typeof diagram> => Boolean(diagram));
 const hasDetails = Boolean(summary || role || stack.length > 0 || description.length > 0);
 const url = absoluteUrl(`/works/${work.id}`);
 const pageDescription = summary ?? `${title}, a project by Stevan Vincent.`;
@@ -124,6 +129,25 @@ const heroDimensions = getImageDimensions(image);
 				</section>
 			)}
 
+			{diagramDefinitions.length > 0 && (
+				<section class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" data-work-flowcharts>
+					<div class="mb-[clamp(1.2rem,2.4vw,1.75rem)] grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-4 md:grid-cols-[minmax(0,0.34fr)_minmax(0,1fr)]">
+						<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ How it works ]</h2>
+						<p class="m-0 max-w-[62ch] text-[clamp(0.875rem,1.35vw,1rem)] leading-[1.5] text-muted">
+							Five connected diagrams trace order intake, fulfillment, resilience, AI pricing, operations and the read-only AI analyst. Each diagram is shown as a static image.
+						</p>
+					</div>
+					<div class="grid grid-cols-1 gap-y-[clamp(2.5rem,5vw,4.5rem)]">
+						{diagramDefinitions.map((diagram) => (
+							<WorkDiagram
+								diagram={diagram}
+								source={`/diagrams/${diagram.id}.mmd`}
+							/>
+						))}
+					</div>
+				</section>
+			)}
+
 			{gallery.length > 0 && (
 				<section class="mt-[clamp(2.5rem,6vw,5rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]">
 					<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Gallery ]</h2>
@@ -207,7 +231,6 @@ const heroDimensions = getImageDimensions(image);
 <script>
 	import { gsap } from 'gsap';
 	import { whenPageIntroDone } from '../../lib/pageIntro';
-
 	let cleanup: (() => void) | null = null;
 
 	function initWorkDetail() {

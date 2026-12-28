@@ -1,0 +1,79 @@
+flowchart TB
+  classDef trigger fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef engine fill:#ffffff,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+  classDef decision fill:#fffbeb,stroke:#d97706,color:#78350f,stroke-width:1.2px
+  classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef failure fill:#fef2f2,stroke:#dc2626,color:#7f1d1d,stroke-width:1.4px
+  classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:1.2px
+  classDef data fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+
+  subgraph SCHED["01 · ONE SCHEDULER · node-cron + instrumentation.ts"]
+    direction LR
+    START["startScheduler()"]:::trigger
+    ORDERS["Orders<br/>every 2s"]:::engine
+    RECON["Reconcile<br/>every 30s"]:::engine
+    WARM["Price-list warmup<br/>hourly at :05:10"]:::engine
+    PRICE["Price adjustment<br/>every 16m"]:::engine
+    WITHDRAW["Auto withdrawal<br/>00/03/06/09/12/15/18/21 WIB"]:::engine
+  end
+
+  subgraph BAL["02 · LOW-BALANCE STORE GUARD"]
+    direction LR
+    AFTER["After successful topup<br/>buyer_last_saldo supplied"]:::engine
+    FETCHBAL["Read Digiflazz balance<br/>or POST /v1/cek-saldo"]:::external
+    THRESH{"balance &lt; alert<br/>threshold?"}:::decision
+    CLOSESTORE["closeStore()<br/>all 7 days inactive"]:::engine
+    PUSH["Web Push: saldo menipis<br/>+ ActivityLog"]:::data
+    KEEP["Continue selling"]:::success
+  end
+
+  subgraph CASH["03 · VCGAMERS AUTO WITHDRAWAL"]
+    direction LR
+    WBAL["GET VCGamers balance-info"]:::external
+    WTHRESH{"balance &gt; threshold?"}:::decision
+    WHIST["checkWithdrawalProcessing()<br/>balance-histories status=2<br/>last 90 days"]:::external
+    WPENDING{"withdrawal<br/>already processing?"}:::decision
+    WREQUEST["requestWithdrawal()<br/>POST request-withdrawal"]:::engine
+    WLOG["ActivityLog<br/>auto_withdrawal_requested / error"]:::data
+  end
+
+  subgraph DEP["04 · OPERATOR ACTIONS"]
+    direction LR
+    DEPOSIT["Digiflazz deposit ticket<br/>POST /v1/deposit<br/>amount + bank + owner name"]:::external
+    BYPASS["Digiflazz bypass list<br/>dashboard-managed usernames"]:::engine
+    MANUAL["Manual topup<br/>operator creates MANUAL-ref"]:::engine
+    EXPORT["CSV / settings export-import"]:::engine
+  end
+
+  subgraph OBS["05 · OBSERVABILITY & NOTIFICATIONS"]
+    direction LR
+    WORKER["worker:vcgamers:state<br/>Redis with in-memory fallback<br/>logs first batch · after 5m idle<br/>10m summary · >30% failures<br/>&gt;5 items or large batch"]:::data
+    ALERT["Web Push<br/>low balance · chain exhausted<br/>delivered-then-failed"]:::data
+    LOG["ActivityLog<br/>webhooks · topups · price changes<br/>cancellations · retries · errors"]:::data
+  end
+
+  START --> ORDERS
+  START --> RECON
+  START --> WARM
+  START --> PRICE
+  START --> WITHDRAW
+
+  AFTER --> FETCHBAL --> THRESH
+  THRESH -->|yes| CLOSESTORE --> PUSH
+  THRESH -->|no| KEEP
+
+  WITHDRAW --> WBAL --> WTHRESH
+  WTHRESH -->|no| WLOG
+  WTHRESH -->|yes| WHIST --> WPENDING
+  WPENDING -->|yes| WLOG
+  WPENDING -->|no| WREQUEST --> WLOG
+
+  DEPOSIT --> WBAL
+  MANUAL --> ORDERS
+  BYPASS --> ORDERS
+  ORDERS --> WORKER --> LOG
+  RECON --> WORKER
+  CLOSESTORE --> ALERT
+  PUSH --> ALERT
+  WLOG --> LOG
+  LOG --> EXPORT

@@ -1,0 +1,57 @@
+flowchart TB
+  classDef trigger fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef engine fill:#ffffff,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+  classDef decision fill:#fffbeb,stroke:#d97706,color:#78350f,stroke-width:1.2px
+  classDef success fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:1.4px
+  classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:1.2px
+  classDef ai fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95,stroke-width:1.5px
+  classDef data fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.2px
+
+  subgraph CHAT["01 · AI ANALYST · READ-ONLY BY DESIGN"]
+    direction LR
+    QUESTION["Operator asks<br/>in /dashboard/ai-chat"]:::trigger
+    API["POST /api/ai-chat<br/>validate session + messages"]:::engine
+    STORE[("AiChatSession<br/>AiChatMessage<br/>PostgreSQL")]:::data
+    GATEWAY["AI gateway<br/>Vercel AI Gateway or<br/>OpenAI-compatible endpoint"]:::ai
+    TOOLS["Bounded read-only Prisma tools<br/>no raw SQL · capped rows + fields<br/>sales · trends · products · logs"]:::ai
+    ANSWER["Streamed Markdown answer<br/>8 steps · 1800 tokens<br/>temperature 0.2"]:::success
+  end
+
+  subgraph DATA["02 · SOURCE OF TRUTH"]
+    direction LR
+    PG[("PostgreSQL · Prisma<br/>Transaction · Fulfillment<br/>MarketplaceProduct · ActivityLog<br/>StoreStatus · PushSubscription")]:::data
+    REDIS[("Redis<br/>price-list caches<br/>worker state")]:::data
+    EXTERNAL["Digiflazz / VCGamers APIs<br/>current prices + balances"]:::external
+  end
+
+  subgraph DASH["03 · OPERATIONS DASHBOARD"]
+    direction LR
+    DASH_HUB["Next.js dashboard"]:::engine
+    ANALYTICS["Dashboard · Statistics<br/>revenue after 4% commission<br/>profit · trends · top products"]:::data
+    CATALOG["Brands · Products<br/>Price Comparison<br/>auto-adjust toggle"]:::data
+    ORDERS["Transactions · Delivered Failures<br/>Manual Topup · Digiflazz Bypass"]:::data
+    OPS["Partnership · Balance · Logs<br/>Push notifications · Export/Import"]:::data
+  end
+
+  subgraph OBS["04 · AUDIT TRAIL"]
+    direction LR
+    EVENTS["Events recorded<br/>topup_initiated · fulfillment_success<br/>webhook_received · webhook_rejected<br/>price_adjusted · transaction_cancelled<br/>balance_alert_sent"]:::data
+    PUSH["Web Push to subscribed operators<br/>low balance · chain exhausted<br/>delivered-then-failed"]:::data
+  end
+
+  QUESTION --> API --> STORE
+  API --> GATEWAY --> TOOLS --> PG
+  TOOLS --> ANSWER --> STORE
+  PG --> DASH_HUB
+  DASH_HUB --> ANALYTICS
+  DASH_HUB --> CATALOG
+  DASH_HUB --> ORDERS
+  DASH_HUB --> OPS
+  REDIS --> DASH_HUB
+  EXTERNAL -. sync .-> PG
+  PG --> EVENTS
+  EVENTS --> OPS
+  EVENTS --> PUSH
+  CATALOG --> EVENTS
+  ORDERS --> EVENTS
+  ANALYTICS --> EVENTS

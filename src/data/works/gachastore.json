@@ -9,11 +9,19 @@
 	"stack": ["REST APIs", "Webhooks", "Web scraping", "PostgreSQL", "Redis"],
 	"description": [
 		"GachaStore is an automated B2C marketplace that processes orders end to end in around one minute. It has handled more than 7,200 successful transactions with a 97% success rate.",
-		"I integrated two vendors through REST APIs and webhooks, added polling and web scraping for order processing, and built a fallback that retries failed orders across four or more alternative sellers on Digiflazz."
+		"I integrated two vendors through REST APIs and webhooks, added polling and web scraping for order processing, and built a fallback that retries failed orders across four or more alternative sellers on Digiflazz.",
+		"Automation runs through five cron jobs: order intake every two seconds, Digiflazz reconciliation every 30 seconds, hourly price-list cache warmup, price adjustment every 16 minutes, and VCGamers withdrawal every three hours. A separate AI-driven pricing layer keeps the Digiflazz price list current; the repository's in-app AI chat is read-only and answers sales, product, profit, and activity questions through bounded Prisma tools."
 	],
 	"gallery": [
 		"/images/gachastore-statistic.webp",
 		"/images/gachastore-transactions.webp"
+	],
+	"diagrams": [
+		"01-order-fulfillment",
+		"02-resilience-recovery",
+		"03-pricing-ai",
+		"04-operations-finance",
+		"05-ai-analyst-dashboard"
 	],
 	"links": [
 		{
