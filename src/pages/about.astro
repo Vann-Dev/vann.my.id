@@ -10,7 +10,7 @@ import { absoluteUrl, breadcrumbSchema } from '../lib/seo';
 
 const featuredWorks = await getFeaturedWorks();
 const description =
-	'About Stevan Vincent, a software engineer in BSD, Tangerang Selatan, Indonesia, building web products, internal tools and AI features.';
+	'About Stevan Vincent, a fullstack software engineer in BSD, Tangerang Selatan, Indonesia, open to full-time roles. React, TypeScript, Go and Laravel.';
 const aboutUrl = absoluteUrl('/about');
 
 const aboutPage = {
@@ -80,7 +80,10 @@ const aboutPage = {
 				</div>
 				<div>
 					<dt class="m-0 text-muted">[ Availability ]</dt>
-					<dd class="m-0 mt-[0.45em]">Open to roles and freelance collaborations</dd>
+					<dd class="m-0 mt-[0.45em]">
+						Open to full-time Software Engineer roles —
+						<a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="/hire" data-link-underline>for recruiters</a>
+					</dd>
 				</div>
 			</dl>
 
@@ -143,7 +146,8 @@ const aboutPage = {
 			<section class="mt-[clamp(3rem,7vw,6rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]">
 				<h2 class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] font-normal text-muted">[ Contact ]</h2>
 				<p class="mb-0 mt-[clamp(0.8rem,1.6vw,1.2rem)] max-w-[48ch] text-[clamp(1.1rem,2vw,1.5rem)] leading-[1.3]">
-					Have a product to build or a role to fill? <a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="mailto:me@vann.my.id" data-link-underline>Say hello</a>.
+					Have a product to build or a role to fill? <a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="mailto:me@vann.my.id" data-link-underline>Say hello</a>
+					or visit the <a class="inline-block underline decoration-1 underline-offset-[0.18em]" href="/hire" data-link-underline>recruiter page</a>.
 				</p>
 				<ul class="m-0 mt-[clamp(1.2rem,2.4vw,1.8rem)] flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[clamp(0.875rem,1.4vw,1rem)]">
 					{socialLinks.map((social) => (

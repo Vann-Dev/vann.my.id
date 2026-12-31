@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Hero from '../components/Hero.astro';
+import OpenToWorkBar from '../components/OpenToWorkBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WorkList from '../components/WorkList.astro';
 import WorkCursor from '../components/WorkCursor.astro';
@@ -19,7 +20,7 @@ const approachStatement =
 
 const pageTitle = 'Stevan Vincent — Software Engineer, Indonesia';
 const pageDescription =
-	'Software engineer in Tangerang Selatan, Indonesia. React, Go and AI product case studies with measurable outcomes.';
+	'Fullstack software engineer in Tangerang Selatan, Indonesia, open to full-time roles. React, TypeScript, Go and AI product case studies with measurable outcomes.';
 
 ---
 
@@ -37,6 +38,8 @@ const pageDescription =
 	<SiteHeader />
 
 	<main data-page="home">
+		<OpenToWorkBar />
+
 		<Hero />
 
 		<section class="shell relative z-10 bg-paper" id="approach">

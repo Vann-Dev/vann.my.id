@@ -476,9 +476,15 @@ const schema = jsonLdGraph(jsonLd);
 				capture('social_link_clicked', { platform: social, page_path: window.location.pathname });
 			} else if (url.protocol === 'mailto:') {
 				capture('contact_email_clicked', {
-					location: anchor.closest('footer') ? 'footer' : 'page_body',
+					location: anchor.closest('footer')
+						? 'footer'
+						: window.location.pathname === '/hire'
+							? 'hire_page'
+							: 'page_body',
 					page_path: window.location.pathname,
 				});
+			} else if (anchor.hasAttribute('data-cv-download')) {
+				capture('cv_downloaded', { page_path: window.location.pathname });
 			} else if (url.hostname === 'cv.vann.my.id') {
 				capture('cv_opened', {
 					source:

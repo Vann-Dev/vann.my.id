@@ -1,5 +1,7 @@
 ---
-const cvUrl = 'https://cv.vann.my.id';
+import { CV_PDF_URL, CV_URL } from '../data/hiring';
+
+const cvUrl = CV_URL;
 ---
 
 <section class="shell relative z-10 mt-[clamp(5rem,12vw,10rem)] bg-paper" id="cv" data-cv>
@@ -18,18 +20,30 @@ const cvUrl = 'https://cv.vann.my.id';
 				class="mb-0 mt-[clamp(1.2rem,2.5vw,1.8rem)] max-w-[34ch] text-[clamp(0.9375rem,1.45vw,1.0625rem)] leading-[1.45] text-muted"
 				data-cv-intro
 			>
-				Click the QR code to open the live CV.
+				Click the QR code to open the live CV, or download the PDF.
 			</p>
-			<a
-				class="action mt-[clamp(1.4rem,3vw,2.2rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.9375rem,1.55vw,1.0625rem)]"
-				href={cvUrl}
-				target="_blank"
-				rel="noreferrer"
-				data-cv-intro
-			>
-				<span class="arrow block" aria-hidden="true">↗</span>
-				Open CV
-			</a>
+			<div class="mt-[clamp(1.4rem,3vw,2.2rem)] flex flex-wrap items-baseline gap-x-[clamp(1.25rem,3vw,2rem)] gap-y-3" data-cv-intro>
+				<a
+					class="action inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.9375rem,1.55vw,1.0625rem)]"
+					href={cvUrl}
+					target="_blank"
+					rel="noreferrer"
+				>
+					<span class="arrow block" aria-hidden="true">↗</span>
+					Open CV
+				</a>
+				<a
+					class="action inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.9375rem,1.55vw,1.0625rem)]"
+					href={CV_PDF_URL}
+					target="_blank"
+					rel="noreferrer"
+					download
+					data-cv-download
+				>
+					<span class="arrow block" aria-hidden="true">↓</span>
+					Download PDF
+				</a>
+			</div>
 		</div>
 
 		<figure

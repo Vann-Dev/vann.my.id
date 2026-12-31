@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getWorks } from '../lib/works';
 import { experiences } from '../data/experience';
+import { hiring } from '../data/hiring';
 import { socialLinks } from '../data/socials';
 import { absoluteUrl } from '../lib/seo';
 
@@ -17,6 +18,12 @@ export const GET: APIRoute = async () => {
 		'',
 		`- [Home](${absoluteUrl('/')}): Who Stevan is, what he builds, current role, CV and contact.`,
 		'- [Curriculum vitae](https://cv.vann.my.id/): Full role history, skills and education.',
+		'',
+		'## For recruiters',
+		'',
+		`- [Hire Stevan Vincent](${absoluteUrl('/hire')}): ${hiring.availability} as a ${hiring.role}. Onsite in Jakarta or Tangerang, hybrid in Jakarta, or remote in Indonesia. Based in BSD, Tangerang Selatan, Indonesia (GMT+7).`,
+		`- [Download CV (PDF)](${hiring.cvPdfUrl}): Current two-page curriculum vitae.`,
+		`- [Email](mailto:${hiring.email}): ${hiring.email}`,
 		'',
 		'## Selected work',
 		'',

@@ -20,6 +20,14 @@ export function personSchema(): JsonLdNode {
 		url: `${SITE_URL}/`,
 		email: 'mailto:me@vann.my.id',
 		jobTitle: 'Software Engineer',
+		hasOccupation: {
+			'@type': 'Occupation',
+			name: 'Software Engineer',
+			occupationLocation: {
+				'@type': 'Country',
+				name: 'Indonesia',
+			},
+		},
 		description:
 			'Software engineer based in BSD, Tangerang Selatan, Indonesia. Builds React, TypeScript and Go products and ships AI features for real business workflows.',
 		address: {
@@ -185,6 +193,24 @@ export function breadcrumbSchema(
 			position: index + 1,
 			name: item.name,
 			...(item.url ? { item: item.url } : {}),
+		})),
+	};
+}
+
+export function faqSchema(
+	items: Array<{ question: string; answer: string }>,
+	url?: string,
+): JsonLdNode {
+	return {
+		'@type': 'FAQPage',
+		...(url ? { '@id': `${url}#faq`, url } : {}),
+		mainEntity: items.map((item) => ({
+			'@type': 'Question',
+			name: item.question,
+			acceptedAnswer: {
+				'@type': 'Answer',
+				text: item.answer,
+			},
 		})),
 	};
 }

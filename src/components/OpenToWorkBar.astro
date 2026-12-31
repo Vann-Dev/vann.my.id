@@ -1,0 +1,30 @@
+---
+import { hiring } from '../data/hiring';
+---
+
+<div class="shell mt-[clamp(0.9rem,2vw,1.4rem)]" data-open-to-work>
+	<div class="flex flex-col gap-3 border-y border-rule py-[clamp(0.6rem,1.4vw,0.8rem)] text-[clamp(0.75rem,1.05vw,0.8125rem)] leading-none text-ink sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+		<p class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+			<span class="inline-block size-[0.5rem] flex-none rounded-full bg-ink" aria-hidden="true"></span>
+			<span class="uppercase tracking-[0.08em]">{hiring.availability}</span>
+			<span class="text-muted">— {hiring.role}</span>
+		</p>
+		<p class="m-0 flex flex-wrap items-center gap-x-5 gap-y-1.5 uppercase tracking-[0.08em]">
+			<a class="action inline-flex items-baseline gap-[0.45em]" href="/hire">
+				Hire me
+				<span class="arrow block" aria-hidden="true">→</span>
+			</a>
+			<a
+				class="action inline-flex items-baseline gap-[0.45em]"
+				href={hiring.cvPdfUrl}
+				target="_blank"
+				rel="noreferrer"
+				download
+				data-cv-download
+			>
+				Download CV
+				<span class="arrow block" aria-hidden="true">↓</span>
+			</a>
+		</p>
+	</div>
+</div>
