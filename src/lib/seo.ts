@@ -1,4 +1,5 @@
 import type { Work } from './works';
+import type { Post } from './blog';
 import type { Experience, ExperienceProject } from '../data/experience';
 
 export const SITE_URL = 'https://www.vann.my.id';
@@ -139,6 +140,48 @@ export function workSchema(work: Work, url: string): JsonLdNode {
 		creator: { '@id': PERSON_ID },
 		dateCreated: work.data.year,
 		keywords: work.data.stack.join(', '),
+		isPartOf: { '@id': WEBSITE_ID },
+		inLanguage: 'en',
+	};
+}
+
+export function blogCollectionPageSchema(posts: Post[], url: string): JsonLdNode {
+	return {
+		'@type': 'CollectionPage',
+		'@id': `${url}#webpage`,
+		url,
+		name: 'Blog — Stevan Vincent',
+		description:
+			'Notes by Stevan Vincent on software engineering, interface design, motion and building useful products for the web.',
+		isPartOf: { '@id': WEBSITE_ID },
+		inLanguage: 'en',
+		mainEntity: {
+			'@type': 'ItemList',
+			numberOfItems: posts.length,
+			itemListElement: posts.map((post, index) => ({
+				'@type': 'ListItem',
+				position: index + 1,
+				url: absoluteUrl(`/blog/${post.id}`),
+				name: post.data.title,
+			})),
+		},
+	};
+}
+
+export function blogPostingSchema(post: Post, url: string): JsonLdNode {
+	return {
+		'@type': 'BlogPosting',
+		'@id': `${url}#article`,
+		headline: post.data.title,
+		description: post.data.description,
+		...(post.data.image ? { image: absoluteUrl(post.data.image) } : {}),
+		url,
+		mainEntityOfPage: url,
+		datePublished: post.data.pubDate.toISOString(),
+		dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+		author: { '@id': PERSON_ID },
+		publisher: { '@id': PERSON_ID },
+		keywords: post.data.tags.join(', '),
 		isPartOf: { '@id': WEBSITE_ID },
 		inLanguage: 'en',
 	};

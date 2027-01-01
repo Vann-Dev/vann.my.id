@@ -1,0 +1,374 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MobileMenu from '../../components/MobileMenu.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { formatPostDate, getPosts, getReadingTime } from '../../lib/blog';
+import { absoluteUrl, blogCollectionPageSchema } from '../../lib/seo';
+
+const posts = await getPosts();
+const pageTitle = 'Blog — Stevan Vincent, Software Engineer';
+const pageDescription =
+	'Notes by Stevan Vincent on software engineering, interface design, motion and building useful products for the web.';
+---
+
+<Layout
+	title={pageTitle}
+	description={pageDescription}
+	jsonLd={[blogCollectionPageSchema(posts, absoluteUrl('/blog'))]}
+>
+	<SiteHeader base="/" />
+
+	<main data-page="blog">
+		<section class="shell mt-[clamp(3.5rem,9vw,7rem)]" data-blog-intro>
+			<div class="border-b border-rule pb-[clamp(2rem,5vw,4rem)]">
+				<div class="grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-7 md:grid-cols-[minmax(0,1fr)_minmax(15rem,0.36fr)] md:items-end">
+					<div>
+						<p
+							class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] uppercase tracking-[0.08em] text-muted"
+							data-blog-intro-item
+						>
+							[ Blog ]
+						</p>
+						<h1
+							class="mb-0 mt-[0.35em] max-w-[11ch] text-[clamp(2.8rem,8.2vw,7.25rem)] font-medium leading-[0.92] tracking-[-0.045em] [text-wrap:balance]"
+							data-blog-intro-item
+						>
+							Notes on building for the web.
+						</h1>
+					</div>
+					<p
+						class="mb-0 max-w-[34ch] text-[clamp(1.05rem,1.85vw,1.35rem)] leading-[1.42] tracking-[-0.015em] md:justify-self-end"
+						data-blog-intro-item
+					>
+						A working notebook about software, interface details, motion and the decisions behind
+						the things I ship.
+					</p>
+				</div>
+			</div>
+
+			<div
+				class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-[clamp(0.9rem,1.8vw,1.35rem)] text-[clamp(0.75rem,1.2vw,0.875rem)] text-muted"
+				data-blog-intro-item
+			>
+				<p class="m-0 tabular-nums">
+					{String(posts.length).padStart(2, '0')} {posts.length === 1 ? 'note' : 'notes'} / newest first
+				</p>
+				<p class="m-0">[ Markdown-powered ]</p>
+			</div>
+		</section>
+
+		<section class="shell mt-[clamp(1.5rem,3vw,2.5rem)]" aria-label="Blog posts">
+			{posts.length === 0 ? (
+				<div class="border-y border-rule py-[clamp(2.5rem,7vw,5rem)]">
+					<p class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] uppercase tracking-[0.08em] text-muted">
+						[ Coming soon ]
+					</p>
+					<p class="mb-0 mt-4 max-w-[32ch] text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.1] tracking-[-0.03em]">
+						The first note is being written. Check back soon.
+					</p>
+				</div>
+			) : (
+				<ul class="m-0 list-none border-t border-rule p-0" data-blog-list>
+					{posts.map((post, index) => {
+						const readingTime = getReadingTime(post);
+						const published = formatPostDate(post.data.pubDate);
+						const entryNumber = String(index + 1).padStart(2, '0');
+
+						return (
+							<li class="relative border-b border-rule" data-blog-row>
+								<a
+									class="relative block overflow-hidden px-[clamp(0.5rem,1.3vw,1.15rem)] py-[clamp(1.25rem,2.8vw,2.2rem)] focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+									href={`/blog/${post.id}`}
+									data-blog-link
+								>
+									<span
+										class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+										aria-hidden="true"
+										data-blog-fill
+									></span>
+									<span
+										class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-ink opacity-0"
+										aria-hidden="true"
+										data-blog-rule
+									></span>
+
+									<span class="relative grid grid-cols-[clamp(5.25rem,20vw,7rem)_minmax(0,1fr)_auto] items-start gap-x-[clamp(0.85rem,2.2vw,2rem)] gap-y-3 md:grid-cols-[clamp(7rem,12vw,11rem)_minmax(0,1fr)_auto_auto] md:items-center">
+										<span
+											class="relative block aspect-[4/3] overflow-hidden border border-rule bg-[#f4f4f4]"
+											data-blog-media
+										>
+											{post.data.image ? (
+												<img
+													src={post.data.image}
+													alt={post.data.imageAlt ?? ''}
+													width="800"
+													height="600"
+													loading="lazy"
+													decoding="async"
+													class="block size-full object-cover"
+												/>
+											) : (
+												<span
+													class="flex size-full items-center justify-center text-[clamp(0.75rem,1.2vw,0.875rem)] tabular-nums text-muted"
+													aria-hidden="true"
+												>
+													[{entryNumber}]
+												</span>
+											)}
+											{post.data.image && (
+												<span class="absolute left-2 top-2 inline-flex items-center bg-paper/90 px-2 py-1 text-[clamp(0.5625rem,0.85vw,0.6875rem)] tabular-nums leading-none text-muted backdrop-blur-sm">
+													{entryNumber}
+												</span>
+											)}
+										</span>
+
+										<span class="min-w-0">
+											<span class="flex flex-wrap items-center gap-x-3 gap-y-2">
+												<span
+													class="block text-[clamp(1.2rem,2.55vw,2.1rem)] font-medium leading-[1.08] tracking-[-0.028em]"
+													data-blog-title
+												>
+													{post.data.title}
+												</span>
+												{post.data.featured && (
+													<span class="inline-flex items-center rounded-full border border-rule px-2 py-1 text-[clamp(0.5625rem,0.85vw,0.6875rem)] uppercase leading-none tracking-[0.08em] text-muted">
+														Featured
+													</span>
+												)}
+											</span>
+											<span class="mt-[0.65em] block max-w-[64ch] text-[clamp(0.875rem,1.45vw,1.05rem)] leading-[1.45] text-muted">
+												{post.data.description}
+											</span>
+											{post.data.tags.length > 0 && (
+												<span class="mt-[clamp(0.9rem,1.8vw,1.3rem)] flex flex-wrap gap-2">
+													{post.data.tags.map((tag) => (
+														<span
+															class="inline-flex items-center rounded-full border border-rule px-2.5 py-1 text-[clamp(0.625rem,1vw,0.75rem)] leading-none text-muted"
+															data-blog-tag
+														>
+															{tag}
+														</span>
+													))}
+												</span>
+											)}
+										</span>
+
+										<span class="hidden min-w-[7.25rem] text-right text-[clamp(0.75rem,1.2vw,0.875rem)] leading-[1.45] text-muted md:block">
+											<span class="block tabular-nums">{published}</span>
+											<span class="block tabular-nums">{readingTime} min read</span>
+										</span>
+
+										<span
+											class="grid size-[clamp(2.25rem,4.2vw,3.15rem)] place-items-center overflow-hidden rounded-full border border-rule text-ink"
+											data-blog-arrow-shell
+										>
+											<span
+												class="block text-[clamp(1rem,1.8vw,1.35rem)] leading-none"
+												aria-hidden="true"
+												data-blog-arrow
+											>
+												↗
+											</span>
+										</span>
+									</span>
+
+									<span class="relative mt-3 block text-[clamp(0.75rem,1.2vw,0.875rem)] tabular-nums text-muted md:hidden">
+										{published} · {readingTime} min read
+									</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			)}
+		</section>
+
+		<section class="shell mt-[clamp(3.5rem,9vw,7rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]">
+			<div class="grid grid-cols-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-4 md:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)]">
+				<p class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Elsewhere ]</p>
+				<p class="m-0 max-w-[48ch] text-[clamp(1.1rem,2vw,1.5rem)] leading-[1.3]">
+					Have a question, an idea or a project worth talking about?
+					<a
+						class="inline-block underline decoration-1 underline-offset-[0.18em]"
+						href="mailto:me@vann.my.id"
+						data-link-underline
+					>
+						Say hello
+					</a>.
+				</p>
+			</div>
+		</section>
+	</main>
+
+	<SiteFooter />
+</Layout>
+
+<MobileMenu slot="overlay" base="/" />
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	let cleanup: (() => void) | null = null;
+
+	function initBlogIndex() {
+		cleanup?.();
+		cleanup = null;
+
+		const main = document.querySelector<HTMLElement>('main[data-page="blog"]');
+		if (!main) return;
+
+		const controller = new AbortController();
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const list = main.querySelector<HTMLElement>('[data-blog-list]');
+		const rows = Array.from(list?.querySelectorAll<HTMLElement>('[data-blog-row]') ?? []);
+		const animatedElements: HTMLElement[] = [];
+
+		for (const row of rows) {
+			const link = row.querySelector<HTMLAnchorElement>('[data-blog-link]');
+			const fill = row.querySelector<HTMLElement>('[data-blog-fill]');
+			const rule = row.querySelector<HTMLElement>('[data-blog-rule]');
+			const title = row.querySelector<HTMLElement>('[data-blog-title]');
+			const arrow = row.querySelector<HTMLElement>('[data-blog-arrow]');
+			const arrowShell = row.querySelector<HTMLElement>('[data-blog-arrow-shell]');
+			const tags = Array.from(row.querySelectorAll<HTMLElement>('[data-blog-tag]'));
+
+			if (!link || !fill || !rule || !title || !arrow || !arrowShell) continue;
+
+			gsap.set(fill, { scaleY: 0 });
+			gsap.set(rule, { scaleX: 0, opacity: 1 });
+			let arrowLoop: gsap.core.Tween | null = null;
+
+			animatedElements.push(fill, rule, title, arrow, ...tags);
+
+			const applyHover = (active: boolean) => {
+				const duration = reduceMotion ? 0 : active ? 0.42 : 0.35;
+				const ease = active ? 'power3.out' : 'power2.out';
+
+				gsap.to(fill, {
+					opacity: active ? 1 : 0,
+					scaleY: active ? 1 : 0,
+					duration,
+					ease,
+					overwrite: true,
+				});
+				gsap.to(rule, {
+					scaleX: active ? 1 : 0,
+					duration,
+					ease,
+					overwrite: true,
+				});
+				gsap.to(title, {
+					x: active ? 6 : 0,
+					duration,
+					ease,
+					overwrite: true,
+				});
+				gsap.to(tags, {
+					y: active ? -2 : 0,
+					duration: reduceMotion ? 0 : active ? 0.3 : 0.26,
+					ease,
+					stagger: reduceMotion ? 0 : active ? 0.035 : 0.02,
+					overwrite: true,
+				});
+
+				arrowLoop?.kill();
+				arrowLoop = null;
+
+				if (reduceMotion) {
+					gsap.set(arrow, { x: 0, y: 0, scale: 1 });
+					return;
+				}
+
+				if (active) {
+					const travel = Math.max(24, arrowShell.offsetWidth * 0.82);
+
+					gsap.to(arrow, {
+						scale: 1.05,
+						duration: 0.3,
+						ease: 'power2.out',
+						overwrite: true,
+					});
+					gsap.set(arrow, { x: 0, y: 0 });
+					arrowLoop = gsap.to(arrow, {
+						keyframes: [
+							{ x: travel, y: -travel, duration: 0.48, ease: 'power2.in' },
+							{ x: -travel, y: travel, duration: 0.001 },
+							{ x: 0, y: 0, duration: 0.48, ease: 'power2.out' },
+						],
+						repeat: -1,
+						repeatDelay: 0.12,
+					});
+					return;
+				}
+
+				gsap.to(arrow, {
+					x: 0,
+					y: 0,
+					scale: 1,
+					duration: 0.35,
+					ease: 'power2.out',
+					overwrite: true,
+				});
+			};
+
+			const enter = () => applyHover(true);
+			const leave = () => {
+				if (!link.matches(':focus-within')) applyHover(false);
+			};
+			const focusIn = () => applyHover(true);
+			const focusOut = () => applyHover(false);
+
+			link.addEventListener('pointerenter', enter, { signal: controller.signal });
+			link.addEventListener('pointerleave', leave, { signal: controller.signal });
+			link.addEventListener('focusin', focusIn, { signal: controller.signal });
+			link.addEventListener('focusout', focusOut, { signal: controller.signal });
+		}
+
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected || reduceMotion) return;
+
+			media.add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.from(main.querySelectorAll('[data-blog-intro-item]'), {
+					y: 22,
+					autoAlpha: 0,
+					duration: 0.72,
+					ease: 'power3.out',
+					stagger: 0.08,
+					clearProps: 'transform,opacity,visibility',
+				});
+
+				if (list && rows.length > 0) {
+					gsap.from(rows, {
+						y: 24,
+						autoAlpha: 0,
+						immediateRender: false,
+						duration: 0.75,
+						ease: 'power3.out',
+						stagger: 0.07,
+						clearProps: 'transform,opacity,visibility',
+						scrollTrigger: {
+							trigger: list,
+							start: 'top 86%',
+							once: true,
+						},
+					});
+				}
+			});
+		});
+
+		cleanup = () => {
+			controller.abort();
+			media.revert();
+			gsap.killTweensOf(animatedElements);
+		};
+	}
+
+	document.addEventListener('astro:page-load', initBlogIndex);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

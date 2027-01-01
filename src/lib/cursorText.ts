@@ -16,6 +16,8 @@ const SKIP_SELECTOR = [
 	'svg',
 	'canvas',
 	'template',
+	'pre',
+	'code',
 	'.sr-only',
 	'.arrow',
 	'.menu-arrow',
