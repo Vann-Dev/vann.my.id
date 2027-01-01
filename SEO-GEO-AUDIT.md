@@ -42,7 +42,7 @@ Situs ini bisa di-crawl dan cepat di lab, tetapi belum siap bersaing di Google m
 - 10 AI crawler yang diuji dapat `200` dengan body byte-identik; tidak ada cloaking atau bot wall.
 - Konten lengkap ada di HTML server-rendered dan bisa dibaca tanpa JS.
 - Lab performance mobile: `/` 98, `/works` 100, `/works/helx` 100, experience 100; CLS 0; TBT 10–170 ms; SEO 100; a11y 96–97.
-- Beberapa case study punya angka konkret: GachaStore 7.200+ transaksi / 97% success rate, Pertamina Marine Solutions 7.000+ pengguna, Mantera Murni 10.000+ visitor/bulan, Miru 1.000+ download.
+- Beberapa case study punya angka konkret: GachaStore 8.275+ transaksi / 97,6% success rate, Pertamina Marine Solutions 7.000+ pengguna, Mantera Murni 10.000+ visitor/bulan, Miru 1.000+ download.
 
 ---
 
@@ -354,7 +354,7 @@ This site is the personal portfolio of Stevan Vincent (GitHub: Vann-Dev). It doc
 
 ## Selected work
 
-- [GachaStore](https://www.vann.my.id/works/gachastore): Automated marketplace; 7,200+ transactions, 97% success rate.
+- [GachaStore](https://www.vann.my.id/works/gachastore): Automated marketplace; 8,275+ transactions, 97.6% success rate.
 - [Snapldr](https://www.vann.my.id/works/snapldr): Real-time virtual photobooth.
 - [Helx](https://www.vann.my.id/works/helx): Self-hosted PaaS with 30+ one-click apps.
 
