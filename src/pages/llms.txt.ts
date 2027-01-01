@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getWorks } from '../lib/works';
+import { getPosts } from '../lib/blog';
 import { experiences } from '../data/experience';
 import { hiring } from '../data/hiring';
 import { socialLinks } from '../data/socials';
@@ -7,12 +8,13 @@ import { absoluteUrl } from '../lib/seo';
 
 export const GET: APIRoute = async () => {
 	const works = await getWorks();
+	const posts = await getPosts();
 	const lines: string[] = [
 		'# Stevan Vincent',
 		'',
 		'> Stevan Vincent is a software engineer based in BSD, Tangerang Selatan, Indonesia. He builds web products with React, TypeScript, Go, Laravel and PostgreSQL, and ships AI features such as ParleyAi.',
 		'',
-		'This site is the personal portfolio of Stevan Vincent (GitHub: Vann-Dev). It documents seven independent projects built between 2024 and 2026 and two professional roles.',
+		'This site is the personal portfolio of Stevan Vincent (GitHub: Vann-Dev). It documents seven independent projects built between 2024 and 2026, two professional roles, and a Markdown-powered blog.',
 		'',
 		'## About',
 		'',
@@ -36,7 +38,26 @@ export const GET: APIRoute = async () => {
 		);
 	}
 
-	lines.push('', '## All work', '', `- [Works index](${absoluteUrl('/works')}): All seven projects, 2024–2026.`, '');
+	lines.push('', '## All work', '', `- [Works index](${absoluteUrl('/works')}): All seven projects, 2024–2026.`);
+
+	if (posts.length > 0) {
+		lines.push(
+			'',
+			'## Writing',
+			'',
+			`- [Blog index](${absoluteUrl('/blog')}): Notes on engineering, interface design and motion.`,
+			'',
+		);
+
+		for (const post of posts) {
+			lines.push(
+				`- [${post.data.title}](${absoluteUrl(`/blog/${post.id}`)}): ${post.data.description}`,
+			);
+		}
+
+		lines.push('');
+	}
+
 	lines.push('## Experience', '');
 
 	for (const experience of experiences) {

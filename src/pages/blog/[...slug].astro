@@ -1,0 +1,404 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import MobileMenu from '../../components/MobileMenu.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { formatPostDate, getPosts, getReadingTime, type Post } from '../../lib/blog';
+import { absoluteUrl, blogPostingSchema, breadcrumbSchema } from '../../lib/seo';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+
+	return posts.map((post, index) => ({
+		params: { slug: post.id },
+		props: {
+			post,
+			next: posts[index + 1] ?? null,
+		},
+	}));
+}
+
+interface Props {
+	post: Post;
+	next: Post | null;
+}
+
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2);
+const readingTime = getReadingTime(post);
+const published = formatPostDate(post.data.pubDate);
+const updated = post.data.updatedDate ? formatPostDate(post.data.updatedDate) : null;
+const url = absoluteUrl(`/blog/${post.id}`);
+---
+
+<Layout
+	title={`${post.data.title} — Blog — Stevan Vincent`}
+	description={post.data.description}
+	type="article"
+	jsonLd={[
+		blogPostingSchema(post, url),
+		breadcrumbSchema([
+			{ name: 'Home', url: absoluteUrl('/') },
+			{ name: 'Blog', url: absoluteUrl('/blog') },
+			{ name: post.data.title },
+		]),
+	]}
+>
+	<SiteHeader base="/" />
+
+	<main data-page="blog-post">
+		<article class="shell" id="top">
+			<a
+				class="action mt-[clamp(2rem,4.5vw,3.5rem)] inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-[clamp(0.8125rem,1.5vw,0.9375rem)]"
+				href="/blog"
+				data-action-direction="left"
+			>
+				<span class="arrow block" aria-hidden="true">←</span>
+				All notes
+			</a>
+
+			<header class="mt-[clamp(2rem,5vw,4rem)] border-b border-rule pb-[clamp(2rem,5vw,4rem)]">
+				<p
+					class="m-0 flex flex-wrap items-center gap-x-3 gap-y-2 text-[clamp(0.75rem,1.2vw,0.875rem)] text-muted"
+					data-blog-post-intro
+				>
+					<time datetime={post.data.pubDate.toISOString()}>{published}</time>
+					<span aria-hidden="true">/</span>
+					<span class="tabular-nums">{readingTime} min read</span>
+					{post.data.featured && (
+						<>
+							<span aria-hidden="true">/</span>
+							<span class="uppercase tracking-[0.08em]">Featured</span>
+						</>
+					)}
+				</p>
+
+				<h1
+					class="mb-0 mt-[0.45em] max-w-[16ch] text-[clamp(2.45rem,7.8vw,7rem)] font-medium leading-[0.94] tracking-[-0.045em] [text-wrap:balance]"
+					data-blog-post-intro
+				>
+					{post.data.title}
+				</h1>
+
+				<p
+					class="mb-0 mt-[clamp(1.3rem,2.8vw,2.1rem)] max-w-[54ch] text-[clamp(1.12rem,2.1vw,1.65rem)] leading-[1.32] tracking-[-0.02em]"
+					data-blog-post-intro
+				>
+					{post.data.description}
+				</p>
+			</header>
+
+			{post.data.image && (
+				<figure
+					class="m-0 mt-[clamp(2rem,5vw,4rem)] max-h-[72svh] overflow-hidden border border-rule bg-[#f4f4f4] [aspect-ratio:16/10]"
+					data-blog-post-cover
+					data-media-hover
+				>
+					<img
+						src={post.data.image}
+						alt={post.data.imageAlt ?? ''}
+						width="1600"
+						height="1000"
+						loading="eager"
+						fetchpriority="high"
+						decoding="async"
+						class="block size-full object-cover"
+					/>
+				</figure>
+			)}
+
+			<div class="mt-[clamp(2.25rem,5vw,4.25rem)] grid grid-cols-1 gap-x-[clamp(2rem,6vw,6rem)] gap-y-[clamp(2.25rem,5vw,4rem)] md:grid-cols-[minmax(0,0.27fr)_minmax(0,1fr)] md:items-start">
+				<aside class="min-w-0" data-blog-toc>
+					{toc.length > 0 && (
+						<nav aria-label="Table of contents">
+							<p class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ On this page ]</p>
+							<ol class="m-0 mt-[clamp(0.9rem,1.8vw,1.25rem)] list-none border-l border-rule p-0">
+								{toc.map((heading) => (
+									<li class="m-0" data-blog-toc-item>
+										<a
+											class="relative flex items-baseline gap-3 py-[0.42em] pl-4 text-[clamp(0.8125rem,1.3vw,0.9375rem)] leading-[1.35] text-muted"
+											href={`#${heading.slug}`}
+											data-blog-toc-link={heading.slug}
+										>
+											<span
+												class="absolute -left-[0.19rem] top-[0.72em] block size-[0.38rem] rounded-full bg-rule"
+												aria-hidden="true"
+												data-blog-toc-dot
+											></span>
+											<span class="block" data-blog-toc-label>{heading.text}</span>
+										</a>
+									</li>
+								))}
+							</ol>
+						</nav>
+					)}
+
+					{post.data.tags.length > 0 && (
+						<div class="mt-[clamp(1.8rem,4vw,2.8rem)] border-t border-rule pt-[clamp(1rem,2vw,1.35rem)]">
+							<p class="m-0 text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Topics ]</p>
+							<ul class="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
+								{post.data.tags.map((tag) => (
+									<li
+										class="inline-flex items-center rounded-full border border-rule px-2.5 py-1 text-[clamp(0.625rem,1vw,0.75rem)] leading-none text-muted"
+									>
+										{tag}
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+
+					{updated && (
+						<p class="mb-0 mt-[clamp(1.5rem,3vw,2rem)] text-[clamp(0.75rem,1.15vw,0.8125rem)] leading-[1.45] text-muted">
+							Updated <time datetime={post.data.updatedDate?.toISOString()}>{updated}</time>
+						</p>
+					)}
+				</aside>
+
+				<div class="min-w-0">
+					<div
+						class="max-w-[72ch] text-[clamp(1.02rem,1.65vw,1.18rem)] leading-[1.72] text-ink [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:text-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-[0.18em] [&_blockquote]:my-[2em] [&_blockquote]:border-l-2 [&_blockquote]:border-ink [&_blockquote]:pl-[clamp(1rem,2.5vw,1.75rem)] [&_blockquote]:text-[clamp(1.25rem,2.2vw,1.65rem)] [&_blockquote]:leading-[1.4] [&_blockquote]:tracking-[-0.02em] [&_blockquote]:text-ink [&_blockquote_p]:my-0 [&_code]:rounded [&_code]:bg-ink/6 [&_code]:px-[0.35em] [&_code]:py-[0.12em] [&_code]:text-[0.88em] [&_code]:font-medium [&_figure]:my-[2em] [&_h2]:mt-[2.8em] [&_h2]:mb-[0.7em] [&_h2]:scroll-mt-8 [&_h2]:border-t [&_h2]:border-rule [&_h2]:pt-[1.35em] [&_h2]:text-[clamp(1.7rem,3.1vw,2.4rem)] [&_h2]:font-medium [&_h2]:leading-[1.08] [&_h2]:tracking-[-0.03em] [&_h3]:mt-[2.2em] [&_h3]:mb-[0.55em] [&_h3]:text-[clamp(1.25rem,2.3vw,1.65rem)] [&_h3]:font-medium [&_h3]:leading-[1.15] [&_h3]:tracking-[-0.02em] [&_hr]:my-[2.8em] [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-rule [&_img]:my-[2em] [&_img]:w-full [&_img]:border [&_img]:border-rule [&_li]:pl-[0.2em] [&_li>p]:my-0 [&_ol]:my-[1.3em] [&_ol]:list-decimal [&_ol]:space-y-[0.5em] [&_ol]:pl-[1.4em] [&_ol]:marker:text-ink/35 [&_p]:my-[1.25em] [&_p]:text-ink/80 [&_pre]:my-[2em] [&_pre]:overflow-x-auto [&_pre]:rounded-[0.25rem] [&_pre]:bg-ink! [&_pre]:p-[clamp(1rem,2.2vw,1.5rem)] [&_pre]:text-[clamp(0.78rem,1.3vw,0.9rem)] [&_pre]:leading-[1.7] [&_pre]:text-paper! [&_pre]:shadow-[0_1rem_3rem_rgba(16,16,16,0.08)] [&_pre_code]:bg-transparent! [&_pre_code]:p-0 [&_pre_code]:text-inherit [&_strong]:font-medium [&_strong]:text-ink [&_table]:my-[2em] [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-[0.92em] [&_td]:border-b [&_td]:border-rule [&_td]:py-3 [&_td]:pr-4 [&_td]:align-top [&_th]:border-b [&_th]:border-ink [&_th]:py-3 [&_th]:pr-4 [&_th]:align-bottom [&_th]:font-medium [&_ul]:my-[1.3em] [&_ul]:list-disc [&_ul]:space-y-[0.5em] [&_ul]:pl-[1.4em] [&_ul]:marker:text-ink/35"
+						data-blog-body
+					>
+						<Content />
+					</div>
+
+					<footer
+						class="mt-[clamp(3rem,7vw,5.5rem)] flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-[clamp(1.25rem,2.5vw,1.75rem)] text-[clamp(0.8125rem,1.4vw,0.9375rem)]"
+						data-blog-body-footer
+					>
+						<p class="m-0 text-muted">[ End of note ]</p>
+						<a
+							class="inline-block underline decoration-1 underline-offset-[0.18em]"
+							href="#top"
+							data-link-underline
+						>
+							Back to top ↑
+						</a>
+					</footer>
+				</div>
+			</div>
+
+			{next && next.id !== post.id && (
+				<nav class="mt-[clamp(3.5rem,8vw,7rem)] border-t border-rule pt-[clamp(1.5rem,3vw,2.25rem)]" aria-label="Next post">
+					<a
+						class="action relative grid grid-cols-[1fr_auto] items-center gap-x-[clamp(1rem,3vw,2rem)] px-[clamp(0.5rem,1.2vw,1rem)] py-[clamp(1rem,2.5vw,2rem)]"
+						href={`/blog/${next.id}`}
+						data-next-link
+					>
+						<span
+							class="pointer-events-none absolute inset-0 origin-bottom bg-ink/5 opacity-0"
+							aria-hidden="true"
+							data-next-fill
+						></span>
+						<span class="relative min-w-0" data-next-copy>
+							<span class="block text-[clamp(0.8125rem,1.4vw,0.9375rem)] text-muted">[ Next note ]</span>
+							<span class="mt-[0.35em] block max-w-[26ch] text-[clamp(1.75rem,4.2vw,3.25rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+								{next.data.title}
+							</span>
+							<span class="mt-[0.6em] block max-w-[58ch] text-[clamp(0.8125rem,1.4vw,0.9375rem)] leading-[1.4] text-muted">
+								{next.data.description}
+							</span>
+						</span>
+						<span class="arrow relative block text-[clamp(1rem,1.6vw,1.35rem)]" aria-hidden="true">→</span>
+					</a>
+				</nav>
+			)}
+		</article>
+	</main>
+
+	<SiteFooter />
+</Layout>
+
+<MobileMenu slot="overlay" base="/" />
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { whenPageIntroDone } from '../../lib/pageIntro';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	let cleanup: (() => void) | null = null;
+
+	function initBlogPost() {
+		cleanup?.();
+		cleanup = null;
+
+		const main = document.querySelector<HTMLElement>('main[data-page="blog-post"]');
+		if (!main) return;
+
+		const controller = new AbortController();
+		const media = gsap.matchMedia();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const tocLinks = Array.from(main.querySelectorAll<HTMLAnchorElement>('[data-blog-toc-link]'));
+		const tocItems = Array.from(main.querySelectorAll<HTMLElement>('[data-blog-toc-item]'));
+		const body = main.querySelector<HTMLElement>('[data-blog-body]');
+		const blocks = Array.from(body?.children ?? []);
+		const cover = main.querySelector<HTMLElement>('[data-blog-post-cover]');
+		const bodyFooter = main.querySelector<HTMLElement>('[data-blog-body-footer]');
+		const tocStates = tocLinks.map((link) => ({
+			link,
+			dot: link.querySelector<HTMLElement>('[data-blog-toc-dot]'),
+			label: link.querySelector<HTMLElement>('[data-blog-toc-label]'),
+			slug: link.dataset.blogTocLink ?? '',
+		}));
+		const headingTargets = tocStates
+			.map(({ slug }) => document.getElementById(slug))
+			.filter((heading): heading is HTMLElement => Boolean(heading));
+
+		let activeSlug = '';
+
+		const setActiveToc = (slug: string) => {
+			activeSlug = slug;
+
+			for (const state of tocStates) {
+				const active = state.slug === slug;
+				const duration = reduceMotion ? 0 : 0.24;
+
+				if (active) state.link.setAttribute('aria-current', 'location');
+				else state.link.removeAttribute('aria-current');
+
+				gsap.to(state.link, {
+					color: active ? '#101010' : '#5f5f5f',
+					duration,
+					ease: 'power2.out',
+					overwrite: true,
+				});
+				gsap.to(state.label, {
+					x: active ? 3 : 0,
+					duration,
+					ease: 'power2.out',
+					overwrite: true,
+				});
+				if (state.dot) {
+					gsap.to(state.dot, {
+						scale: active ? 1 : 0.35,
+						backgroundColor: active ? '#101010' : '#d9d9d9',
+						duration,
+						ease: 'power2.out',
+						overwrite: true,
+					});
+				}
+			}
+		};
+
+		const updateActiveToc = () => {
+			if (headingTargets.length === 0) return;
+
+			const threshold = window.innerHeight * 0.28;
+			let current = headingTargets[0]?.id ?? '';
+
+			for (const heading of headingTargets) {
+				if (heading.getBoundingClientRect().top <= threshold) current = heading.id;
+				else break;
+			}
+
+			if (current !== activeSlug) setActiveToc(current);
+		};
+
+		if (tocStates.length > 0) {
+			setActiveToc(headingTargets[0]?.id ?? '');
+			window.addEventListener('scroll', updateActiveToc, {
+				passive: true,
+				signal: controller.signal,
+			});
+			window.addEventListener('resize', updateActiveToc, {
+				passive: true,
+				signal: controller.signal,
+			});
+		}
+
+		whenPageIntroDone().then(() => {
+			if (!main.isConnected) return;
+
+			if (reduceMotion) {
+				gsap.set(main.querySelectorAll('[data-blog-post-intro]'), { autoAlpha: 1, clearProps: 'transform' });
+				return;
+			}
+
+			media.add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.from(main.querySelectorAll('[data-blog-post-intro]'), {
+					y: 22,
+					autoAlpha: 0,
+					duration: 0.74,
+					ease: 'power3.out',
+					stagger: 0.08,
+					clearProps: 'transform,opacity,visibility',
+				});
+
+				if (cover) {
+					gsap.from(cover, {
+						y: 24,
+						autoAlpha: 0,
+						duration: 0.8,
+						ease: 'power3.out',
+						delay: 0.1,
+						clearProps: 'transform,opacity,visibility',
+					});
+				}
+
+				if (tocItems.length > 0) {
+					gsap.from(tocItems, {
+						y: 10,
+						autoAlpha: 0,
+						duration: 0.5,
+						ease: 'power2.out',
+						stagger: 0.04,
+						delay: 0.12,
+						clearProps: 'transform,opacity,visibility',
+					});
+				}
+
+				for (const block of blocks) {
+					gsap.from(block, {
+						y: 18,
+						autoAlpha: 0,
+						immediateRender: false,
+						duration: 0.7,
+						ease: 'power3.out',
+						clearProps: 'transform,opacity,visibility',
+						scrollTrigger: {
+							trigger: block,
+							start: 'top 90%',
+							once: true,
+						},
+					});
+				}
+
+				if (bodyFooter) {
+					gsap.from(bodyFooter, {
+						y: 18,
+						autoAlpha: 0,
+						immediateRender: false,
+						duration: 0.7,
+						ease: 'power3.out',
+						clearProps: 'transform,opacity,visibility',
+						scrollTrigger: {
+							trigger: bodyFooter,
+							start: 'top 90%',
+							once: true,
+						},
+					});
+				}
+
+				updateActiveToc();
+			});
+		});
+
+		cleanup = () => {
+			controller.abort();
+			media.revert();
+			gsap.killTweensOf(tocLinks);
+			gsap.killTweensOf(tocStates.flatMap(({ dot, label }) => [dot, label].filter(Boolean)));
+			ScrollTrigger.getAll().forEach((trigger) => {
+				if (trigger.trigger?.closest?.('[data-page="blog-post"]')) trigger.kill();
+			});
+		};
+	}
+
+	document.addEventListener('astro:page-load', initBlogPost);
+	document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

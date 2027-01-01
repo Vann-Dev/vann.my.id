@@ -30,4 +30,24 @@ const works = defineCollection({
 	}),
 });
 
-export const collections = { works };
+// One Markdown file per post in src/content/blog. The filename becomes the URL,
+// so `notes/my-post.md` is published at `/blog/notes/my-post`.
+const blog = defineCollection({
+	loader: glob({
+		pattern: ['**/*.md', '!README.md'],
+		base: './src/content/blog',
+	}),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		pubDate: z.coerce.date(),
+		updatedDate: z.coerce.date().optional(),
+		image: z.string().optional(),
+		imageAlt: z.string().optional(),
+		tags: z.array(z.string()).default([]),
+		featured: z.boolean().default(false),
+		draft: z.boolean().default(false),
+	}),
+});
+
+export const collections = { works, blog };
