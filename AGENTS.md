@@ -78,3 +78,6 @@ This folder sends data to PostHog project 843503 on https://us.posthog.com, set 
 - Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
 - Anything else: `hog skills search <keywords>`
 <!-- posthog:setup:end -->
+## Copywriting
+
+- Avoid em dashes (—) in site copy and chat replies. Use commas, colons, periods, or parentheses instead.

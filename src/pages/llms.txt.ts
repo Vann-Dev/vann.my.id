@@ -37,6 +37,12 @@ export const GET: APIRoute = async () => {
 	}
 
 	lines.push('', '## All work', '', `- [Works index](${absoluteUrl('/works')}): All seven projects, 2024–2026.`, '');
+	lines.push(
+		'## AI agents',
+		'',
+		`- [AI agents](${absoluteUrl('/agents')}): Four AI agents Stevan Vincent designed and runs in production. They maintain vann.my.id, ship GachaStore features, sync supplier prices, and localise the Orca plugin into Indonesian.`,
+		'',
+	);
 	lines.push('## Experience', '');
 
 	for (const experience of experiences) {
